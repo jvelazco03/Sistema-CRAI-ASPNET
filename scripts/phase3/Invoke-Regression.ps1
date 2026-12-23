@@ -203,6 +203,55 @@ try {
     if ((Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_cabecera") -ne 1 -or (Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_detalle") -ne 1 -or (Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='F200001'") -ne 3) { throw 'Rollback check failed' }
     Report $stage 'PASS'
     $catalog = Invoke-WebRequest "$base/Libro/Index" -UseBasicParsing -WebSession $session -TimeoutSec 20
+    $stage = 'T10_EXPORT'
+    $export = Invoke-WebRequest "$base/Libro/Exportar" -UseBasicParsing -WebSession $session -TimeoutSec 30
+    if ($export.StatusCode -ne 200 -or [string]$export.Headers['Content-Type'] -notmatch 'spreadsheetml') { throw 'Authorized export failed' }
+    $readerExport = Invoke-WebRequest "$base/Libro/Exportar" -UseBasicParsing -WebSession $readerSession -TimeoutSec 20
+    if ($readerExport.BaseResponse.ResponseUri.AbsolutePath -notmatch '/Usuario/Login') { throw 'Unauthorized export allowed' }
+    Report $stage 'PASS'
+    $stage = 'T13_CONCURRENCY'
+    Sql-Exec $conn "UPDATE tb_libro SET Stock=1 WHERE CodigoLibro='F200002'"
+    function New-CheckoutFixture([string]$name) {
+        $start = Invoke-WebRequest "$base/Usuario/Login" -UseBasicParsing -SessionVariable independent -TimeoutSec 20
+        $landing = Invoke-WebRequest "$base/Usuario/Login" -UseBasicParsing -WebSession $independent -Method Post -Body @{Usuario=$name;Password=$pwd;__RequestVerificationToken=(Get-Token $start.Content)} -TimeoutSec 30
+        $page = Invoke-WebRequest "$base/Libro/Index" -UseBasicParsing -WebSession $independent -TimeoutSec 20
+        $basket = Invoke-WebRequest "$base/Venta/AgregarCarrito" -UseBasicParsing -WebSession $independent -Method Post -Body @{codigo='F200002';cantidad='1';__RequestVerificationToken=(Get-Token $page.Content)} -TimeoutSec 20
+        $cookieData = @($independent.Cookies.GetCookies([uri]$base) | ForEach-Object { @{Name=$_.Name;Value=$_.Value;Path=$_.Path} }) | ConvertTo-Json -Compress
+        return @{ Token=(Get-Token $basket.Content); Cookies=$cookieData }
+    }
+    $one = New-CheckoutFixture 'crai_fixture'
+    $two = New-CheckoutFixture 'crai_reader'
+    $barrier = Join-Path $logDir 'go'
+    $jobs = @()
+    try {
+        foreach ($pair in @(@{ID=1;Fixture=$one},@{ID=2;Fixture=$two})) {
+            $ready = Join-Path $logDir ("ready"+$pair.ID)
+            $jobs += Start-Job -ArgumentList $base,$pair.Fixture.Token,$pair.Fixture.Cookies,$barrier,$ready -ScriptBlock {
+                param($base,$token,$cookies,$barrier,$ready)
+                $ErrorActionPreference='Stop'
+                $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+                foreach ($c in @($cookies | ConvertFrom-Json)) {
+                    $cookie = New-Object System.Net.Cookie($c.Name,$c.Value,$c.Path)
+                    $session.Cookies.Add([uri]$base,$cookie)
+                }
+                New-Item -Path $ready -ItemType File | Out-Null
+                for ($attempt=0;$attempt -lt 100 -and -not (Test-Path $barrier);$attempt++) { Start-Sleep -Milliseconds 100 }
+                if (-not (Test-Path $barrier)) { throw 'Barrier timeout' }
+                $response = Invoke-WebRequest "$base/Venta/ProcesarVenta" -UseBasicParsing -WebSession $session -Method Post -Body @{__RequestVerificationToken=$token} -TimeoutSec 30
+                if ($response.StatusCode -ne 200) { throw 'Checkout response' }
+            }
+        }
+        for ($attempt=0;$attempt -lt 100 -and (-not (Test-Path (Join-Path $logDir 'ready1')) -or -not (Test-Path (Join-Path $logDir 'ready2')));$attempt++) { Start-Sleep -Milliseconds 100 }
+        if (-not (Test-Path (Join-Path $logDir 'ready1')) -or -not (Test-Path (Join-Path $logDir 'ready2'))) { throw 'Workers not ready' }
+        New-Item -ItemType File -Path $barrier | Out-Null
+        $done = Wait-Job -Job $jobs -Timeout 45
+        if (@($done).Count -ne 2 -or @($jobs | Where-Object State -ne 'Completed').Count -ne 0) { throw 'Concurrent requests did not complete' }
+        $jobs | Receive-Job | Out-Null
+        if ((Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_cabecera") -ne 2 -or (Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_detalle WHERE CodigoLibro='F200002'") -ne 1 -or (Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='F200002'") -ne 0) { throw 'Concurrency invariant failed' }
+        Report $stage 'PASS'
+    } finally {
+        if ($jobs.Count -gt 0) { $jobs | Stop-Job -ErrorAction SilentlyContinue; $jobs | Remove-Job -Force -ErrorAction SilentlyContinue }
+    }
     $stage = 'T07_LOGOUT'
     $loggedOut = Invoke-WebRequest "$base/Usuario/Salir" -UseBasicParsing -WebSession $session -Method Post -Body @{__RequestVerificationToken=(Get-Token $catalog.Content)} -TimeoutSec 20
     if (@($session.Cookies.GetCookies([uri]$base) | Where-Object Name -eq '.ASPXAUTH').Count -ne 0) { throw 'Auth cookie remained' }
