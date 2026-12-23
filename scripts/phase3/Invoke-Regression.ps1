@@ -220,7 +220,10 @@ try {
     # Compile a disposable executable that uses the built DAO and same isolated database.
     $bin = Join-Path $app 'bin'
     $testSource = Join-Path $root 'scripts/phase3/ConcurrentSaleCheck.cs'
-    $exe = Join-Path $bin 'CraiConcurrentSaleCheck.exe'
+    $harness = Join-Path $logDir 'dao-harness'
+    New-Item -ItemType Directory -Path $harness | Out-Null
+    Copy-Item (Join-Path $bin 'DAO_Implement.dll'),(Join-Path $bin 'Dominio.Dominio.dll'),(Join-Path $bin 'Dominio.Repositorio.dll') -Destination $harness
+    $exe = Join-Path $harness 'CraiConcurrentSaleCheck.exe'
     $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
     if (-not (Test-Path $compiler)) { throw 'Framework compiler unavailable' }
     $testConfig = '<?xml version="1.0"?><configuration><connectionStrings><add name="cadena" connectionString="' + [System.Security.SecurityElement]::Escape($conn) + '" /></connectionStrings></configuration>'
