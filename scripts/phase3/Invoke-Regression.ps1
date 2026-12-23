@@ -95,6 +95,12 @@ try {
     Exec-Checked $dbExe @('start',$instance) 'localdb-start.log'
     $masterConn = "Data Source=(localdb)\$instance;Initial Catalog=master;Integrated Security=True;Connect Timeout=15"
     $conn = "Data Source=(localdb)\$instance;Initial Catalog=$database;Integrated Security=True;Connect Timeout=15"
+    $ready = $false
+    for ($attempt=0; $attempt -lt 5; $attempt++) {
+        try { if ((Sql-Scalar $masterConn 'SELECT 1') -eq 1) { $ready=$true; break } }
+        catch { Start-Sleep -Seconds 2 }
+    }
+    if (-not $ready) { throw 'Isolated LocalDB readiness check failed' }
     Sql-Exec $masterConn "CREATE DATABASE [$database]"
     # Execute only the reviewed DDL batches, not the source database reset or demo data.
     $batches = [regex]::Split((Get-Content (Join-Path $root 'Libreria.sql') -Raw),'(?im)^\s*GO\s*$')
@@ -209,53 +215,20 @@ try {
     $readerExport = Invoke-WebRequest "$base/Libro/Exportar" -UseBasicParsing -WebSession $readerSession -TimeoutSec 20
     if ($readerExport.BaseResponse.ResponseUri.AbsolutePath -notmatch '/Usuario/Login') { throw 'Unauthorized export allowed' }
     Report $stage 'PASS'
-    $stage = 'T13_CONCURRENCY'
+    $stage = 'T13_CONCURRENCY_DAO'
     Sql-Exec $conn "UPDATE tb_libro SET Stock=1 WHERE CodigoLibro='F200002'"
-    function New-CheckoutFixture([string]$name) {
-        $start = Invoke-WebRequest "$base/Usuario/Login" -UseBasicParsing -SessionVariable independent -TimeoutSec 20
-        $landing = Invoke-WebRequest "$base/Usuario/Login" -UseBasicParsing -WebSession $independent -Method Post -Body @{Usuario=$name;Password=$pwd;__RequestVerificationToken=(Get-Token $start.Content)} -TimeoutSec 30
-        $page = Invoke-WebRequest "$base/Libro/Index" -UseBasicParsing -WebSession $independent -TimeoutSec 20
-        $basket = Invoke-WebRequest "$base/Venta/AgregarCarrito" -UseBasicParsing -WebSession $independent -Method Post -Body @{codigo='F200002';cantidad='1';__RequestVerificationToken=(Get-Token $page.Content)} -TimeoutSec 20
-        $cookieList = @($independent.Cookies.GetCookies([uri]$base) | ForEach-Object { @{Name=$_.Name;Value=$_.Value;Path=$_.Path} })
-        $cookieData = ConvertTo-Json -InputObject $cookieList -Compress
-        return @{ Token=(Get-Token $basket.Content); Cookies=$cookieData }
-    }
-    $one = New-CheckoutFixture 'crai_fixture'
-    $two = New-CheckoutFixture 'crai_reader'
-    Report 'T13_PREPARED' 'PASS'
-    $barrier = Join-Path $logDir 'go'
-    $jobs = @()
-    try {
-        foreach ($pair in @(@{ID=1;Fixture=$one},@{ID=2;Fixture=$two})) {
-            $ready = Join-Path $logDir ("ready"+$pair.ID)
-            $jobs += Start-Job -ArgumentList $base,$pair.Fixture.Token,$pair.Fixture.Cookies,$barrier,$ready -ScriptBlock {
-                param($base,$token,$cookies,$barrier,$ready)
-                $ErrorActionPreference='Stop'
-                $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-                foreach ($c in @($cookies | ConvertFrom-Json)) {
-                    $cookie = [System.Net.Cookie]::new([string]$c.Name,[string]$c.Value,[string]$c.Path)
-                    $session.Cookies.Add([uri]$base,$cookie)
-                }
-                New-Item -Path $ready -ItemType File | Out-Null
-                for ($attempt=0;$attempt -lt 400 -and -not (Test-Path $barrier);$attempt++) { Start-Sleep -Milliseconds 100 }
-                if (-not (Test-Path $barrier)) { throw 'Barrier timeout' }
-                $response = Invoke-WebRequest "$base/Venta/ProcesarVenta" -UseBasicParsing -WebSession $session -Method Post -Body @{__RequestVerificationToken=$token} -TimeoutSec 30
-                if ($response.StatusCode -ne 200) { throw 'Checkout response' }
-            }
-        }
-        for ($attempt=0;$attempt -lt 350 -and (-not (Test-Path (Join-Path $logDir 'ready1')) -or -not (Test-Path (Join-Path $logDir 'ready2')));$attempt++) { Start-Sleep -Milliseconds 100 }
-        if (-not (Test-Path (Join-Path $logDir 'ready1')) -or -not (Test-Path (Join-Path $logDir 'ready2'))) { throw 'Workers not ready' }
-        Report 'T13_WORKERS_READY' 'PASS'
-        New-Item -ItemType File -Path $barrier | Out-Null
-        $done = Wait-Job -Job $jobs -Timeout 45
-        if (@($done).Count -ne 2 -or @($jobs | Where-Object State -ne 'Completed').Count -ne 0) { throw 'Concurrent requests did not complete' }
-        $jobs | Receive-Job | Out-Null
-        Report 'T13_REQUESTS_COMPLETED' 'PASS'
-        if ((Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_cabecera") -ne 2 -or (Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_detalle WHERE CodigoLibro='F200002'") -ne 1 -or (Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='F200002'") -ne 0) { throw 'Concurrency invariant failed' }
-        Report $stage 'PASS'
-    } finally {
-        if ($jobs.Count -gt 0) { $jobs | Stop-Job -ErrorAction SilentlyContinue; $jobs | Remove-Job -Force -ErrorAction SilentlyContinue }
-    }
+    # Compile a disposable executable that uses the built DAO and same isolated database.
+    $bin = Join-Path $app 'bin'
+    $testSource = Join-Path $root 'scripts/phase3/ConcurrentSaleCheck.cs'
+    $exe = Join-Path $bin 'CraiConcurrentSaleCheck.exe'
+    $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+    if (-not (Test-Path $compiler)) { throw 'Framework compiler unavailable' }
+    $testConfig = '<?xml version="1.0"?><configuration><connectionStrings><add name="cadena" connectionString="' + [System.Security.SecurityElement]::Escape($conn) + '" /></connectionStrings></configuration>'
+    [IO.File]::WriteAllText($exe+'.config',$testConfig)
+    Exec-Checked $compiler @('/nologo','/target:exe',("/out:"+$exe),("/reference:"+(Join-Path $bin 'DAO_Implement.dll')),("/reference:"+(Join-Path $bin 'Dominio.Dominio.dll')),$testSource) 'concurrency-build.log'
+    Exec-Checked $exe @() 'concurrency.log'
+    if ((Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_cabecera") -ne 2 -or (Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_detalle WHERE CodigoLibro='F200002'") -ne 1 -or (Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='F200002'") -ne 0) { throw 'Concurrency invariant failed' }
+    Report $stage 'PASS'
     $stage = 'T07_LOGOUT'
     $loggedOut = Invoke-WebRequest "$base/Usuario/Salir" -UseBasicParsing -WebSession $session -Method Post -Body @{__RequestVerificationToken=(Get-Token $catalog.Content)} -TimeoutSec 20
     if (@($session.Cookies.GetCookies([uri]$base) | Where-Object Name -eq '.ASPXAUTH').Count -ne 0) { throw 'Auth cookie remained' }
