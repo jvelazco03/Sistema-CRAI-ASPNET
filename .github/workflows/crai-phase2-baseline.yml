@@ -1,0 +1,23 @@
+name: CRAI Phase 2 baseline
+on:
+  push:
+    branches:
+      - professionalization/phase-2-stabilization
+    paths:
+      - '.github/workflows/crai-phase2-baseline.yml'
+      - 'scripts/phase2/**'
+permissions:
+  contents: read
+jobs:
+  baseline:
+    if: github.event.repository.private == false
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Restore, build and isolated smoke checks
+        shell: powershell
+        run: .\scripts\phase2\Invoke-Baseline.ps1
