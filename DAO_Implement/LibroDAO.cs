@@ -138,6 +138,7 @@ namespace DAO_Implement
                         CodigoLibro = dr["CodigoLibro"].ToString(),
                         Titulo = dr["Titulo"].ToString(),
                         ISBN = dr["ISBN"].ToString(),
+                        CodigoEditorial = (int)dr["CodigoEditorial"],
                         Editorial = dr["Nombre"].ToString(),
                         Precio = (decimal)dr["Precio"],
                         Stock = (int)dr["Stock"]

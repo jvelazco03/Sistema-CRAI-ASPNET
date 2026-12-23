@@ -149,7 +149,7 @@ GO
 CREATE OR ALTER PROCEDURE usp_listarLibro
 AS
 BEGIN
-    SELECT l.CodigoLibro, l.Titulo, l.ISBN, e.Nombre, l.Precio, l.Stock  
+    SELECT l.CodigoLibro, l.Titulo, l.ISBN, l.CodigoEditorial, e.Nombre, l.Precio, l.Stock  
     FROM tb_libro l 
     INNER JOIN tb_editorial e ON l.CodigoEditorial = e.CodigoEditorial;
 END;
