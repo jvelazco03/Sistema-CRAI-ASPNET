@@ -143,6 +143,18 @@ try {
     $catalog = Invoke-WebRequest "$base/Libro/Index" -UseBasicParsing -WebSession $session -TimeoutSec 20
     if ($catalog.StatusCode -ne 200 -or $catalog.Content -notmatch 'CRAI F2 Fixture') { throw 'Synthetic book not shown' }
     Report $stage 'PASS'
+    $stage = 'T11_SYNTHETIC_SALE'
+    # Register a normal internal record only, against the isolated synthetic database.
+    # No payment gateway, money movement, external API or real purchase is involved.
+    $cart = Invoke-WebRequest "$base/Venta/AgregarCarrito" -UseBasicParsing -WebSession $session -Method Post -Body @{ codigo='F200001'; titulo='CRAI F2 Fixture'; precio='10'; cantidad='1' } -TimeoutSec 20
+    if ($cart.StatusCode -ne 200 -or $cart.Content -notmatch 'CRAI F2 Fixture') { throw 'Fixture not in cart' }
+    $order = Invoke-WebRequest "$base/Venta/ProcesarVenta" -UseBasicParsing -WebSession $session -Method Post -Body @{ __RequestVerificationToken=(Get-Token $cart.Content) } -TimeoutSec 30
+    if ($order.StatusCode -ne 200) { throw 'Synthetic sale response unexpected' }
+    $headers = Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_cabecera WHERE Total=10"
+    $details = Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_detalle d INNER JOIN tb_venta_cabecera c ON c.IdVenta=d.IdVenta WHERE d.CodigoLibro='F200001' AND d.Cantidad=1 AND d.PrecioUnitario=10 AND c.Total=10"
+    $stock = Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='F200001'"
+    if ($headers -ne 1 -or $details -ne 1 -or $stock -ne 3) { throw 'Synthetic sale not consistent' }
+    Report $stage 'PASS'
     Report 'RESULT' 'SMOKE_PASS'
 } catch {
     # Log only stage and exception type, not raw bodies/connection strings.
