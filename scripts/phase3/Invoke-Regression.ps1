@@ -216,11 +216,13 @@ try {
         $landing = Invoke-WebRequest "$base/Usuario/Login" -UseBasicParsing -WebSession $independent -Method Post -Body @{Usuario=$name;Password=$pwd;__RequestVerificationToken=(Get-Token $start.Content)} -TimeoutSec 30
         $page = Invoke-WebRequest "$base/Libro/Index" -UseBasicParsing -WebSession $independent -TimeoutSec 20
         $basket = Invoke-WebRequest "$base/Venta/AgregarCarrito" -UseBasicParsing -WebSession $independent -Method Post -Body @{codigo='F200002';cantidad='1';__RequestVerificationToken=(Get-Token $page.Content)} -TimeoutSec 20
-        $cookieData = @($independent.Cookies.GetCookies([uri]$base) | ForEach-Object { @{Name=$_.Name;Value=$_.Value;Path=$_.Path} }) | ConvertTo-Json -Compress
+        $cookieList = @($independent.Cookies.GetCookies([uri]$base) | ForEach-Object { @{Name=$_.Name;Value=$_.Value;Path=$_.Path} })
+        $cookieData = ConvertTo-Json -InputObject $cookieList -Compress
         return @{ Token=(Get-Token $basket.Content); Cookies=$cookieData }
     }
     $one = New-CheckoutFixture 'crai_fixture'
     $two = New-CheckoutFixture 'crai_reader'
+    Report 'T13_PREPARED' 'PASS'
     $barrier = Join-Path $logDir 'go'
     $jobs = @()
     try {
@@ -231,22 +233,24 @@ try {
                 $ErrorActionPreference='Stop'
                 $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
                 foreach ($c in @($cookies | ConvertFrom-Json)) {
-                    $cookie = New-Object System.Net.Cookie($c.Name,$c.Value,$c.Path)
+                    $cookie = [System.Net.Cookie]::new([string]$c.Name,[string]$c.Value,[string]$c.Path)
                     $session.Cookies.Add([uri]$base,$cookie)
                 }
                 New-Item -Path $ready -ItemType File | Out-Null
-                for ($attempt=0;$attempt -lt 100 -and -not (Test-Path $barrier);$attempt++) { Start-Sleep -Milliseconds 100 }
+                for ($attempt=0;$attempt -lt 400 -and -not (Test-Path $barrier);$attempt++) { Start-Sleep -Milliseconds 100 }
                 if (-not (Test-Path $barrier)) { throw 'Barrier timeout' }
                 $response = Invoke-WebRequest "$base/Venta/ProcesarVenta" -UseBasicParsing -WebSession $session -Method Post -Body @{__RequestVerificationToken=$token} -TimeoutSec 30
                 if ($response.StatusCode -ne 200) { throw 'Checkout response' }
             }
         }
-        for ($attempt=0;$attempt -lt 100 -and (-not (Test-Path (Join-Path $logDir 'ready1')) -or -not (Test-Path (Join-Path $logDir 'ready2')));$attempt++) { Start-Sleep -Milliseconds 100 }
+        for ($attempt=0;$attempt -lt 350 -and (-not (Test-Path (Join-Path $logDir 'ready1')) -or -not (Test-Path (Join-Path $logDir 'ready2')));$attempt++) { Start-Sleep -Milliseconds 100 }
         if (-not (Test-Path (Join-Path $logDir 'ready1')) -or -not (Test-Path (Join-Path $logDir 'ready2'))) { throw 'Workers not ready' }
+        Report 'T13_WORKERS_READY' 'PASS'
         New-Item -ItemType File -Path $barrier | Out-Null
         $done = Wait-Job -Job $jobs -Timeout 45
         if (@($done).Count -ne 2 -or @($jobs | Where-Object State -ne 'Completed').Count -ne 0) { throw 'Concurrent requests did not complete' }
         $jobs | Receive-Job | Out-Null
+        Report 'T13_REQUESTS_COMPLETED' 'PASS'
         if ((Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_cabecera") -ne 2 -or (Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_detalle WHERE CodigoLibro='F200002'") -ne 1 -or (Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='F200002'") -ne 0) { throw 'Concurrency invariant failed' }
         Report $stage 'PASS'
     } finally {
