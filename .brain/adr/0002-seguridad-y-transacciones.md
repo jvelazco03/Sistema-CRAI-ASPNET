@@ -1,0 +1,5 @@
+# ADR 0002 — Seguridad e integridad sobre MVC 5
+Estado: implementado en rama F3, con alcance de pruebas documentado; adopción en producción no aprobada.
+Decisión: mantener stack de F2; utilizar PBKDF2-HMAC-SHA256 con salt individual, denegación por defecto, autorización de administrador para operaciones de gestión, token en mutaciones y consulta del precio/stock en transacción con verificación atómica.
+Alternativas: migración de framework o proveedor externo de identidad, diferidas para evitar reescritura prematura. Por compatibilidad se mantiene Forms Authentication con sesión; se requiere revisión de configuración HTTPS, rotación y endurecimiento antes de producción.
+Consecuencias: credenciales anteriores no compatibles; no reutilizar claves antiguas. Ensayar restablecimiento y migración en una copia; nunca ejecutar inicialización destructiva sobre una BD real. Importación valida archivo completo antes de escritura, reporta resultados por fila; pruebas integrales y límites de descompresión aún pendientes. No afirmar conformidad completa.

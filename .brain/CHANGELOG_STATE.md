@@ -6,3 +6,6 @@
 - 2026-12-23 — F2: rama professionalization/phase-2-stabilization desde 1cb9bdad22e4c4765b9fb7b713f6a2653428d535; automatización Windows y script de baseline incorporados. Primera ejecución 51401256097: éxito (restore, build, esquema, arranque, login y lectura).
 - 2026-12-23 — F2: prueba de venta interna sintética añadida; segunda ejecución 51401730028 en 954e1b7f1e8daf28a714aa9962a82456d7c124ed: éxito; registra cabecera/detalle y verifica stock. Sin operaciones de pago ni despliegue.
 - 2026-12-23 — F2: evidencia saneada, línea base funcional de smoke y matriz actualizadas. F3 próxima; CRUD completo y pruebas de seguridad, concurrencia y regresión pendientes.
+- 2026-12-23 — F3: rama independiente desde F2 2386b64aacc1d436bed1678d25202a271f1c9a53; controles de autenticación, autorización, solicitudes, integridad y validación incorporados. Pruebas en Windows, sin datos reales.
+- 2026-12-23 — F3: primera ejecución detectó compilación CS0104; ajuste y repetición exitosos. Intentos ampliados revelaron bloqueos de arnés/entorno; se aisló el ejecutable de concurrencia fuera del directorio IIS.
+- 2026-12-23 — F3: ejecución final 51408118473, 5d2646f4c4007a3549823f6d9ab82890a3c5e8eb, conclusión success y REGRESSION_PASS; detalles y pendientes en EVIDENCIAS_FASE3.md y TEST_MATRIX.md. No aplicar migración en producción sin autorización.
