@@ -40,3 +40,5 @@ foreach($sha in $commits){
 Evidence 'T16_HISTORY_COMMITS' $commits.Count
 Evidence 'T16_HISTORY_COMMITS_WITH_INDICATORS' $historical
 Evidence 'T16_HISTORY' 'HEURISTIC_ONLY_REVIEW_REQUIRED'
+
+exit 0

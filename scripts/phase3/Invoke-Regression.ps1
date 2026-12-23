@@ -95,12 +95,15 @@ try {
     Exec-Checked $dbExe @('start',$instance) 'localdb-start.log'
     $masterConn = "Data Source=(localdb)\$instance;Initial Catalog=master;Integrated Security=True;Connect Timeout=15"
     $conn = "Data Source=(localdb)\$instance;Initial Catalog=$database;Integrated Security=True;Connect Timeout=15"
+    $stage = 'T02_LOCALDB_READY'
     $ready = $false
-    for ($attempt=0; $attempt -lt 5; $attempt++) {
+    for ($attempt=0; $attempt -lt 12; $attempt++) {
         try { if ((Sql-Scalar $masterConn 'SELECT 1') -eq 1) { $ready=$true; break } }
         catch { Start-Sleep -Seconds 2 }
     }
     if (-not $ready) { throw 'Isolated LocalDB readiness check failed' }
+    Report $stage 'PASS'
+    $stage = 'T02_SCHEMA'
     Sql-Exec $masterConn "CREATE DATABASE [$database]"
     # Execute only the reviewed DDL batches, not the source database reset or demo data.
     $batches = [regex]::Split((Get-Content (Join-Path $root 'Libreria.sql') -Raw),'(?im)^\s*GO\s*$')
