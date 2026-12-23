@@ -41,51 +41,23 @@ namespace Gestion_de_biblotecas_vFinal.Controllers
         /// <param name="precio">Costo unitario extraído de BDD</param>
         /// <param name="cantidad">Ejemplares a sustraer</param>
         /// <returns>Refresco de la pantalla de carrito</returns>
-        [HttpPost]
-        public ActionResult AgregarCarrito(string codigo, string titulo, decimal precio, int cantidad)
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult AgregarCarrito(string codigo, int cantidad)
         {
-            List<CarritoDTO> carrito;
-
-            // Paso 1: Verificar si existe el Carrito en sesión
-            if (Session["Carrito"] == null)
-            {
-                carrito = new List<CarritoDTO>();
-            }
-            else
-            {
-                carrito = (List<CarritoDTO>)Session["Carrito"];
-            }
-
-            // Paso 2: Buscar si el libro ya fue metido al carrito previamente
-            var itemExistente = carrito.FirstOrDefault(x => x.CodigoLibro == codigo);
-            
-            if (itemExistente != null)
-            {
-                // Solo acumulamos la cantidad, no duplicamos registros
-                itemExistente.Cantidad += cantidad;
-            }
-            else
-            {
-                // Si es nuevo, lo creamos y anexamos a la lista
-                carrito.Add(new CarritoDTO
-                {
-                    CodigoLibro = codigo,
-                    Titulo = titulo,
-                    Precio = precio,
-                    Cantidad = cantidad
-                });
-            }
-
-            // Paso 3: Salvaguardar nuevamente la información en memoria de servidor
+            if (!ModelState.IsValid || string.IsNullOrWhiteSpace(codigo) || codigo.Length > 7 || cantidad <= 0 || cantidad > 10000)
+                return new HttpStatusCodeResult(400);
+            var book = new LibroDAO().Find(codigo);
+            if (book == null || book.Precio < 0) return HttpNotFound();
+            var carrito = Session["Carrito"] as List<CarritoDTO> ?? new List<CarritoDTO>();
+            var line = carrito.FirstOrDefault(x => string.Equals(x.CodigoLibro, book.CodigoLibro, StringComparison.OrdinalIgnoreCase));
+            long total = cantidad + (line == null ? 0L : line.Cantidad);
+            if (total > book.Stock || total > 10000) return new HttpStatusCodeResult(400);
+            if (line == null) carrito.Add(new CarritoDTO { CodigoLibro = book.CodigoLibro, Titulo = book.Titulo, Precio = book.Precio, Cantidad = cantidad });
+            else { line.Cantidad = (int)total; line.Precio = book.Precio; }
             Session["Carrito"] = carrito;
-
-            // Enviamos un temporizador/alerta a la interfaz
-            TempData["AlertMessage"] = Alert.SweetAlertSuccess("Libro agregado al carrito");
-
-            // Redirigir a la vista del carrito
             return RedirectToAction("VerCarrito");
         }
-        
+
         /// <summary>
         /// Punto de anclaje de legacy. Redirige el tráfico genérico al carrito.
         /// </summary>
@@ -145,7 +117,7 @@ namespace Gestion_de_biblotecas_vFinal.Controllers
                 int idUsuario = Convert.ToInt32(Session["IdUsuario"]);
 
                 // Re-calcular total por seguridad backend para inyectar al DAO
-                decimal totalVenta = listaCarrito.Sum(x => x.Importe);
+                decimal totalVenta = 0; // El DAO calcula el total con precios de la base.
 
                 // Ejecución Transaccional del DAO
                 VentaDAO ventaDAO = new VentaDAO();
@@ -162,14 +134,14 @@ namespace Gestion_de_biblotecas_vFinal.Controllers
                 }
                 else
                 {
-                    TempData["AlertMessage"] = Alert.SweetAlertError("Hubo un error silencioso de base de datos.");
+                    TempData["AlertMessage"] = Alert.SweetAlertError("No se pudo registrar la venta. Revise el carrito.");
                     return RedirectToAction("VerCarrito");
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // Mostrando captura estricta del Transaction.Rollback() a la vista sin romperla
-                TempData["AlertMessage"] = Alert.SweetAlertError(ex.Message);
+                TempData["AlertMessage"] = Alert.SweetAlertError("No se pudo procesar la venta.");
                 return RedirectToAction("VerCarrito");
             }
         }

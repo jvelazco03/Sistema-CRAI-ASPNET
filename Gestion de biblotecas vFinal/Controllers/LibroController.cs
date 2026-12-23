@@ -7,6 +7,7 @@ using System.Web;
 using System.Web.Mvc;
 using ClosedXML.Excel;
 using DAO_Implement;
+using Gestion_de_biblotecas_vFinal;
 using DocumentFormat.OpenXml.Drawing;
 using Dominio.Dominio;
 using Gestion_de_Biblioteca.Models;
@@ -21,6 +22,7 @@ namespace Gestion_de_Biblioteca.Controllers
         public ActionResult Index(string searchString, int page = 1)
         {
             int pageSize = 5;
+            if (page < 1 || page > 100000) return new HttpStatusCodeResult(400);
             int totalRegistros = _libro.ContarLibros(searchString);
             var libros = _libro.ListarLibrosPaginado(searchString, page, pageSize);
 
@@ -46,7 +48,7 @@ namespace Gestion_de_Biblioteca.Controllers
             return View(model);
         }
 
-        [HttpGet]
+        [HttpGet, CraiAdmin]
         public ActionResult Crear()
         {
             if (Session["Rol"] == null || Session["Rol"].ToString() != "Admin")
@@ -59,9 +61,11 @@ namespace Gestion_de_Biblioteca.Controllers
             return View();
         }
 
-        [HttpPost]
+        [HttpPost, CraiAdmin, ValidateAntiForgeryToken]
         public ActionResult Crear(Libro reg)
         {
+            ModelState.Remove("Editorial"); // Derived from the selected editorial ID.
+            if (!ValidBook(reg) || !ModelState.IsValid) return new HttpStatusCodeResult(400);
             if (Session["Rol"] == null || Session["Rol"].ToString() != "Admin")
             {
                 TempData["AlertMessage"] = Alert.SweetAlertError("Acceso denegado. Se requieren permisos de Administrador.");
@@ -94,7 +98,7 @@ namespace Gestion_de_Biblioteca.Controllers
             return View(_libro.Find(id));
         }
 
-        [HttpGet]
+        [HttpGet, CraiAdmin]
         public ActionResult Editar(String id)
         {
             if (Session["Rol"] == null || Session["Rol"].ToString() != "Admin")
@@ -107,9 +111,11 @@ namespace Gestion_de_Biblioteca.Controllers
             return View(_libro.Find(id));
         }
 
-        [HttpPost]
+        [HttpPost, CraiAdmin, ValidateAntiForgeryToken]
         public ActionResult Editar(Libro reg)
         {
+            ModelState.Remove("Editorial"); // Derived from the selected editorial ID.
+            if (!ValidBook(reg) || !ModelState.IsValid) return new HttpStatusCodeResult(400);
             if (Session["Rol"] == null || Session["Rol"].ToString() != "Admin")
             {
                 TempData["AlertMessage"] = Alert.SweetAlertError("Acceso denegado. Se requieren permisos de Administrador.");
@@ -130,7 +136,7 @@ namespace Gestion_de_Biblioteca.Controllers
             return RedirectToAction("Index");
         }
 
-        [HttpGet]
+        [HttpGet, CraiAdmin]
         public ActionResult Eliminar(String id)
         {
             if (id == null)
@@ -154,7 +160,7 @@ namespace Gestion_de_Biblioteca.Controllers
             return View(_libro.Find(id));
         }
 
-        [HttpPost, ActionName("Eliminar")]
+        [HttpPost, CraiAdmin, ValidateAntiForgeryToken, ActionName("Eliminar")]
         public ActionResult EliminarC(String id)
         {
             // Seguridad de Rol: Solo Admin
@@ -185,90 +191,74 @@ namespace Gestion_de_Biblioteca.Controllers
                 } 
                 else 
                 {
-                    TempData["AlertMessage"] = Alert.SweetAlertError("Error de Base de Datos: " + ex.Message);
+                    TempData["AlertMessage"] = Alert.SweetAlertError("No se pudo eliminar el libro.");
                 }
                 return RedirectToAction("Index");
             }
         }
 
 
+        [HttpGet, CraiAdmin]
         public ActionResult Importar()
         {
             return View();
         }
 
-        [HttpPost]
+        private static bool ValidBook(Libro x)
+        {
+            return x != null && !string.IsNullOrWhiteSpace(x.CodigoLibro) && x.CodigoLibro.Length <= 7 &&
+                !string.IsNullOrWhiteSpace(x.Titulo) && x.Titulo.Length <= 100 &&
+                !string.IsNullOrWhiteSpace(x.ISBN) && x.ISBN.Length <= 50 &&
+                x.CodigoEditorial > 0 && x.Precio >= 0 && x.Precio <= 99999999.99m && x.Stock >= 0;
+        }
+
+        [HttpPost, CraiAdmin, ValidateAntiForgeryToken]
         public ActionResult Importar(HttpPostedFileBase archivoExcel)
         {
-            if (archivoExcel != null && archivoExcel.ContentLength > 0)
+            if (archivoExcel == null || archivoExcel.ContentLength <= 0 || archivoExcel.ContentLength > 2 * 1024 * 1024 ||
+                !string.Equals(Path.GetExtension(archivoExcel.FileName), ".xlsx", StringComparison.OrdinalIgnoreCase))
+                return new HttpStatusCodeResult(400);
+            try
             {
-                var existentes = _libro.GetList(new Libro()).Select(l => l.CodigoLibro).ToHashSet();
-                List<string> errores = new List<string>();
-
-                try
+                var candidates = new List<Libro>();
+                var codes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var allowed = new HashSet<int>(_editorial.GetList(new Editorial()).Select(x => x.CodigoEditorial));
+                using (var workbook = new XLWorkbook(archivoExcel.InputStream))
                 {
-                    using (var workbook = new XLWorkbook(archivoExcel.InputStream))
+                    var sheet = workbook.Worksheet(1);
+                    var last = sheet.LastRowUsed();
+                    if (last == null || last.RowNumber() > 501) return new HttpStatusCodeResult(400);
+                    for (int row = 2; row <= last.RowNumber(); row++)
                     {
-                        var hoja = workbook.Worksheet(1);
-                        int fila = 2, importados = 0, duplicados = 0, conErrores = 0;
-
-                        while (!hoja.Cell(fila, 1).IsEmpty())
-                        {
-                            try
-                            {
-                                string cod = hoja.Cell(fila, 1).GetString();
-                                if (existentes.Contains(cod))
-                                {
-                                    duplicados++;
-                                    fila++;
-                                    continue;
-                                }
-
-                                var libro = new Libro
-                                {
-                                    CodigoLibro = cod,
-                                    Titulo = hoja.Cell(fila, 2).GetString(),
-                                    ISBN = hoja.Cell(fila, 3).GetString(),
-                                    CodigoEditorial = int.Parse(hoja.Cell(fila, 4).GetString()),
-                                    Precio = decimal.Parse(hoja.Cell(fila, 5).GetString()),
-                                    Stock = int.Parse(hoja.Cell(fila, 6).GetString())
-                                };
-                                System.Diagnostics.Debug.WriteLine("Insertando libro: " + cod);
-                                _libro.Insertar(libro);
-                                importados++;
-                            }
-                            catch (Exception ex)
-                            {
-                                errores.Add($"Fila {fila}: {ex.Message}");
-                                conErrores++;
-                            }
-
-                            fila++;
-                        }
-
-                        TempData["mensaje"] = $"Importación: {importados} OK, {duplicados} duplicados, {conErrores} errores.";
-                        if (errores.Any())
-                        {
-                            string ruta = Server.MapPath("~/App_Data/ErroresImportacion.txt");
-                            System.IO.File.WriteAllLines(ruta, errores);
-                            TempData["logErrores"] = true;
-                        }
+                        int editorial, stock; decimal price;
+                        if (!sheet.Cell(row,4).TryGetValue<int>(out editorial) ||
+                            !sheet.Cell(row,5).TryGetValue<decimal>(out price) ||
+                            !sheet.Cell(row,6).TryGetValue<int>(out stock)) return new HttpStatusCodeResult(400);
+                        var item = new Libro { CodigoLibro = sheet.Cell(row,1).GetString().Trim(),
+                            Titulo = sheet.Cell(row,2).GetString().Trim(), ISBN = sheet.Cell(row,3).GetString().Trim(),
+                            CodigoEditorial = editorial, Precio = price, Stock = stock };
+                        if (!ValidBook(item) || !allowed.Contains(editorial) || !codes.Add(item.CodigoLibro)) return new HttpStatusCodeResult(400);
+                        candidates.Add(item);
                     }
                 }
-                catch (Exception ex)
+                if (candidates.Count == 0) return new HttpStatusCodeResult(400);
+                // Validate the entire file before writes; report each row outcome accurately.
+                int imported = 0, rejected = 0;
+                foreach (var item in candidates)
                 {
-                    TempData["mensaje"] = "Error al procesar archivo: " + ex.Message;
+                    if (_libro.Insertar(item) > 0) imported++; else rejected++;
                 }
+                TempData["mensaje"] = $"Importación: {imported} OK, {rejected} rechazados.";
             }
-            else
+            catch (Exception)
             {
-                TempData["mensaje"] = "Seleccione un archivo válido.";
+                System.Diagnostics.Trace.TraceError("CRAI import failed");
+                TempData["mensaje"] = "No se pudo completar la importación.";
             }
-
             return RedirectToAction("Index");
         }
 
-         
+        [HttpGet, CraiAdmin]
         public ActionResult Exportar()
         {
             var libros = _libro.GetList(new Libro());

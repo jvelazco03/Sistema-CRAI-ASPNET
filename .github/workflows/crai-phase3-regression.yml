@@ -1,0 +1,26 @@
+name: CRAI Phase 3 regression
+on:
+  push:
+    branches:
+      - professionalization/phase-3-security
+    paths:
+      - '.github/workflows/crai-phase3-regression.yml'
+      - 'scripts/phase3/**'
+      - 'DAO_Implement/**'
+      - 'Dominio.Dominio/**'
+      - 'Gestion de biblotecas vFinal/**'
+      - 'Libreria.sql'
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.event.repository.private == false
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run isolated security regression
+        shell: powershell
+        run: .\scripts\phase3\Invoke-Regression.ps1

@@ -15,14 +15,14 @@ namespace Gestion_de_Biblioteca.Controllers
         private UsuarioDAO usuarioDAO = new UsuarioDAO();
 
         // GET: Usuario/Login
-        [HttpGet]
+        [AllowAnonymous, HttpGet]
         public ActionResult Login()
         {
             return View();
         }
 
         // POST: Usuario/Login
-        [HttpPost]
+        [AllowAnonymous, HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Login(LoginViewModel modelo)
         {
@@ -34,6 +34,7 @@ namespace Gestion_de_Biblioteca.Controllers
 
                     if (oUsuario != null)
                     {
+                        Session.Clear();
                         FormsAuthentication.SetAuthCookie(oUsuario.NombreUsuario, false);
 
                         Session["NombreUsuario"] = oUsuario.NombreUsuario;
@@ -48,21 +49,24 @@ namespace Gestion_de_Biblioteca.Controllers
                     }
                     else
                     {
-                        ViewBag.MensajeError = $"Login Denegado. Diagnóstico - Usuario intentó entrar con: [{modelo.Usuario}] y clave: [{modelo.Password}].";
+                        ViewBag.MensajeError = "Credenciales no válidas.";
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
-                    ViewBag.MensajeError = "Error Crítico de Base de Datos: " + ex.Message;
+                    System.Diagnostics.Trace.TraceError("Authentication failed");
+                    ViewBag.MensajeError = "No se pudo iniciar sesión." ;
                 }
             }
 
             // Si hay error en validación del modelo o falló la autenticación
+            ModelState.Remove("Password");
+            modelo.Password = null;
             return View(modelo);
         }
 
         // GET: Usuario/Salir
-        [HttpGet]
+        [HttpPost, ValidateAntiForgeryToken]
         public ActionResult Salir()
         {
             // Cerramos la sesión de FormsAuthentication

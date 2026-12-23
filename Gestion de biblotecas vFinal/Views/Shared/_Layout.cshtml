@@ -46,9 +46,12 @@
                             </span>
                         </li>
                         <li class="nav-item">
-                            <a class="btn btn-outline-light btn-sm mt-1" href="@Url.Action("Salir", "Usuario")">
+                            @using (Html.BeginForm("Salir", "Usuario", FormMethod.Post)) {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-light btn-sm mt-1">
                                 <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
-                            </a>
+                            </button>
+                            }
                         </li>
                     </ul>
                 }

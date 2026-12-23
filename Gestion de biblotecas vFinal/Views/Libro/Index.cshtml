@@ -92,9 +92,8 @@
                             {
                                 using (Html.BeginForm("AgregarCarrito", "Venta", FormMethod.Post, new { @class = "m-0" }))
                                 {
+                                    @Html.AntiForgeryToken()
                                     <input type="hidden" name="codigo" value="@item.CodigoLibro" />
-                                    <input type="hidden" name="titulo" value="@item.Titulo" />
-                                    <input type="hidden" name="precio" value="@item.Precio" />
                                     <input type="hidden" name="cantidad" value="1" />
                                     <button type="submit" class="btn btn-primary w-100 py-2 fs-6 shadow-sm">
                                         <i class="fas fa-bookmark me-2"></i>Reservar Recurso

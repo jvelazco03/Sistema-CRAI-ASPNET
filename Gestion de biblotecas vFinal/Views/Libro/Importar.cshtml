@@ -6,6 +6,7 @@
 
 @using (Html.BeginForm("Importar", "Libro", FormMethod.Post, new { enctype = "multipart/form-data" }))
 {
+    @Html.AntiForgeryToken()
     <div class="form-group">
         <label for="archivoExcel" class="form-label">Seleccione archivo Excel (.xlsx)</label>
         <input type="file" name="archivoExcel" class="form-control" accept=".xlsx" required />

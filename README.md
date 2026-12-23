@@ -29,7 +29,7 @@ Este es un proyecto académico de nivel universitario construido con **ASP.NET M
 
 1.  **Clonar el repositorio:**
     ```bash
-    git clone https://github.com/TU_USUARIO/TU_REPOSITORIO.git
+    git clone https://github.com/jvelazco03/Sistema-CRAI-ASPNET.git
     ```
 2.  **Preparar la Base de Datos:**
     *   Abre SQL Server Management Studio (SSMS).
@@ -45,17 +45,9 @@ Este es un proyecto académico de nivel universitario construido con **ASP.NET M
 
 ---
 
-## 🔐 Usuarios de Prueba (Por Defecto)
+## Cuentas de prueba
 
-El script SQL inyecta los siguientes usuarios de prueba para que puedas explorar todos los módulos del sistema:
-
-| Rol | Usuario | Contraseña | Permisos Destacados |
-| :--- | :--- | :--- | :--- |
-| **Administrador** | `admin` | `admin123` | Control total. Crear/Editar/Eliminar libros, ver historial. |
-| **Bibliotecario** | `bibliotecario` | `biblio123` | Gestión intermedia. |
-| **Estudiante/Alumno** | `user01` | `user123` | Explorar catálogo, agregar a bandeja, procesar reserva. |
-
----
+No se distribuyen contraseñas predeterminadas. El entorno aislado crea cuentas ficticias temporalmente. Las cuentas existentes requieren restablecimiento controlado antes de adoptar F3. Consulte scripts/phase3/README.md.
 
 ## 📸 Estética del Proyecto
 

@@ -1,66 +1,63 @@
 using Dominio.Dominio;
 using System;
-using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Security.Cryptography;
 
 namespace DAO_Implement
 {
     public class UsuarioDAO
     {
-        // Reutilizamos la cadena de conexión centralizada de ConexionDAO
-        private string cadenaDeConexion = ConexionDAO.cn;
-
-        /// <summary>
-        /// Valida las credenciales de un usuario en la base de datos.
-        /// Retorna un objeto Usuario con los datos y el rol correspondiente si las credenciales son correctas.
-        /// </summary>
-        public Usuario ValidarUsuario(string login, string password)
+        private const int Iterations = 600000;
+        private const string Prefix = "pbkdf2-sha256";
+        public static string HashPassword(string password)
         {
-            Usuario oUsuario = null;
+            if (string.IsNullOrEmpty(password) || password.Length > 256) throw new ArgumentException("Clave no válida.");
+            byte[] salt = new byte[16];
+            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(salt);
+            using (var kdf = new Rfc2898DeriveBytes(password, salt, Iterations, HashAlgorithmName.SHA256))
+                return Prefix + "$" + Iterations + "$" + Convert.ToBase64String(salt) + "$" + Convert.ToBase64String(kdf.GetBytes(32));
+        }
 
+        public static bool VerifyPassword(string password, string encoded)
+        {
+            if (string.IsNullOrEmpty(password) || password.Length > 256 || string.IsNullOrEmpty(encoded)) return false;
             try
             {
-                using (SqlConnection conexion = new SqlConnection(cadenaDeConexion))
+                var parts = encoded.Split('$');
+                int rounds;
+                if (parts.Length != 4 || parts[0] != Prefix || !int.TryParse(parts[1], out rounds) || rounds != Iterations) return false;
+                var salt = Convert.FromBase64String(parts[2]);
+                var expected = Convert.FromBase64String(parts[3]);
+                if (salt.Length != 16 || expected.Length != 32) return false;
+                using (var kdf = new Rfc2898DeriveBytes(password, salt, rounds, HashAlgorithmName.SHA256))
                 {
-                    conexion.Open();
-
-                    using (SqlCommand cmd = new SqlCommand("usp_validarUsuario", conexion))
-                    {
-                        cmd.CommandType = CommandType.StoredProcedure;
-
-                        cmd.Parameters.AddWithValue("@NombreUsuario", login != null ? login.Trim() : "");
-                        cmd.Parameters.AddWithValue("@Clave", password != null ? password.Trim() : "");
-
-                        // Utilizamos SqlDataReader para leer la fila
-                        using (SqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            if (reader.Read())
-                            {
-                                oUsuario = new Usuario
-                                {
-                                    IdUsuario = Convert.ToInt32(reader["IdUsuario"]),
-                                    NombreUsuario = reader["NombreUsuario"].ToString(),
-                                    IdRol = Convert.ToInt32(reader["IdRol"]),
-                                    Rol = new Rol
-                                    {
-                                        Nombre = reader["RolNombre"] != DBNull.Value ? reader["RolNombre"].ToString() : "Desconocido"
-                                    }
-                                };
-                            }
-                        }
-                    }
+                    var actual = kdf.GetBytes(32);
+                    int difference = 0;
+                    for (int i = 0; i < actual.Length; i++) difference |= actual[i] ^ expected[i];
+                    return difference == 0;
                 }
             }
-            catch (Exception ex)
-            {
-                throw new Exception("Error crítico Login ADO.NET: " + ex.Message);
-            }
+            catch (FormatException) { return false; }
+        }
 
-            return oUsuario;
+        public Usuario ValidarUsuario(string login, string password)
+        {
+            if (string.IsNullOrWhiteSpace(login) || login.Trim().Length > 50 || string.IsNullOrEmpty(password) || password.Length > 256) return null;
+            using (var cn = new SqlConnection(ConexionDAO.cn))
+            using (var cmd = new SqlCommand("usp_validarUsuario", cn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add("@NombreUsuario", SqlDbType.VarChar, 50).Value = login.Trim();
+                cn.Open();
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (!reader.Read() || !VerifyPassword(password, Convert.ToString(reader["Clave"]))) return null;
+                    return new Usuario { IdUsuario = Convert.ToInt32(reader["IdUsuario"]),
+                        NombreUsuario = Convert.ToString(reader["NombreUsuario"]), IdRol = Convert.ToInt32(reader["IdRol"]),
+                        Rol = new Rol { Nombre = Convert.ToString(reader["RolNombre"]) } };
+                }
+            }
         }
     }
 }

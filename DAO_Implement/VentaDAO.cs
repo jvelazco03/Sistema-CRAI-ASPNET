@@ -1,83 +1,74 @@
-using Dominio.Dominio;
 using Dominio.Dominio.DTO;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.SqlClient;
+using System.Linq;
 
 namespace DAO_Implement
 {
     public class VentaDAO
     {
-        private string cadenaDeConexion = ConexionDAO.cn;
-
+        // Prices are resolved inside the transaction; caller-supplied total and prices are never trusted.
         public bool RegistrarVenta(List<CarritoDTO> lineasCarrito, decimal totalVenta, int idUsuario)
         {
-            bool exito = false;
-            
-            // Usamos bloque USING para asegurar el cierre de la conexión de red
-            using (SqlConnection conexion = new SqlConnection(cadenaDeConexion))
+            if (idUsuario <= 0 || lineasCarrito == null || lineasCarrito.Count == 0 ||
+                lineasCarrito.Any(i => i == null || string.IsNullOrWhiteSpace(i.CodigoLibro) || i.CodigoLibro.Length > 7 || i.Cantidad <= 0 || i.Cantidad > 10000)) return false;
+            var lines = lineasCarrito.GroupBy(x => x.CodigoLibro, StringComparer.OrdinalIgnoreCase)
+                .Select(g => new { Codigo = g.Key, Cantidad = g.Sum(x => (long)x.Cantidad) })
+                .OrderBy(x => x.Codigo, StringComparer.OrdinalIgnoreCase).ToList();
+            if (lines.Any(x => x.Cantidad > 10000)) return false;
+            using (var cn = new SqlConnection(ConexionDAO.cn))
             {
-                conexion.Open();
-
-                // Arrancamos nuestra Transacción en duro ADO.NET (Como exige el manual)
-                using (SqlTransaction transaction = conexion.BeginTransaction())
+                cn.Open();
+                using (var tx = cn.BeginTransaction())
                 {
                     try
                     {
-                        // ----- PRIMER PASO: INSERTAR CABECERA -----
-                        int idVentaGenerada = 0;
-                        string queryCabecera = "INSERT INTO tb_venta_cabecera (Fecha, IdUsuario, Total) VALUES (GETDATE(), @IdUsuario, @Total); SELECT SCOPE_IDENTITY();";
-                        
-                        using (SqlCommand cmdCabecera = new SqlCommand(queryCabecera, conexion, transaction))
+                        var details = new List<CarritoDTO>();
+                        decimal total = 0;
+                        foreach (var line in lines)
                         {
-                            // Parámetros seguros
-                            cmdCabecera.Parameters.AddWithValue("@IdUsuario", idUsuario);
-                            cmdCabecera.Parameters.AddWithValue("@Total", totalVenta);
-                            
-                            // ExecuteScalar devuelve el SCOPE_IDENTITY() de la cabecera
-                            idVentaGenerada = Convert.ToInt32(cmdCabecera.ExecuteScalar());
-                        }
-
-                        // ----- SEGUNDO Y TERCER PASO: INSERTAR DETALLES Y ACTUALIZAR STOCK -----
-                        string queryDetalle = "INSERT INTO tb_venta_detalle (IdVenta, CodigoLibro, Cantidad, PrecioUnitario) VALUES (@IdVenta, @CodigoLibro, @Cantidad, @PrecioUnitario);";
-                        string queryUpdateStock = "UPDATE tb_libro SET Stock = Stock - @Cantidad WHERE CodigoLibro = @CodigoLibro;";
-
-                        foreach (var item in lineasCarrito)
-                        {
-                            // Inserción al detalle
-                            using (SqlCommand cmdDetalle = new SqlCommand(queryDetalle, conexion, transaction))
+                            using (var cmd = new SqlCommand("UPDATE tb_libro SET Stock=Stock-@qty OUTPUT INSERTED.Precio WHERE CodigoLibro=@code AND Stock>=@qty AND Precio>=0;", cn, tx))
                             {
-                                cmdDetalle.Parameters.AddWithValue("@IdVenta", idVentaGenerada);
-                                cmdDetalle.Parameters.AddWithValue("@CodigoLibro", item.CodigoLibro);
-                                cmdDetalle.Parameters.AddWithValue("@Cantidad", item.Cantidad);
-                                cmdDetalle.Parameters.AddWithValue("@PrecioUnitario", item.Precio);
-                                cmdDetalle.ExecuteNonQuery();
-                            }
-
-                            // Actualizar stock restando la cantidad vendida
-                            using (SqlCommand cmdUpdate = new SqlCommand(queryUpdateStock, conexion, transaction))
-                            {
-                                cmdUpdate.Parameters.AddWithValue("@Cantidad", item.Cantidad);
-                                cmdUpdate.Parameters.AddWithValue("@CodigoLibro", item.CodigoLibro);
-                                cmdUpdate.ExecuteNonQuery();
+                                cmd.Parameters.Add("@qty", SqlDbType.Int).Value = (int)line.Cantidad;
+                                cmd.Parameters.Add("@code", SqlDbType.VarChar, 7).Value = line.Codigo;
+                                var value = cmd.ExecuteScalar();
+                                if (value == null || value == DBNull.Value) { tx.Rollback(); return false; }
+                                var price = Convert.ToDecimal(value);
+                                total += price * line.Cantidad;
+                                details.Add(new CarritoDTO { CodigoLibro=line.Codigo, Cantidad=(int)line.Cantidad, Precio=price });
                             }
                         }
-
-                        // Si todas las bases de datos respondieron perfectamente (100% Ok), guardamos los cambios permanentes
-                        transaction.Commit();
-                        exito = true;
+                        if (total > 99999999.99m) { tx.Rollback(); return false; }
+                        int sale;
+                        using (var cmd = new SqlCommand("INSERT INTO tb_venta_cabecera (Fecha,IdUsuario,Total) VALUES (GETDATE(),@user,@total); SELECT SCOPE_IDENTITY();", cn, tx))
+                        {
+                            cmd.Parameters.Add("@user", SqlDbType.Int).Value=idUsuario;
+                            var amount=cmd.Parameters.Add("@total",SqlDbType.Decimal); amount.Precision=10; amount.Scale=2; amount.Value=total;
+                            sale=Convert.ToInt32(cmd.ExecuteScalar());
+                        }
+                        foreach(var line in details)
+                        {
+                            using(var cmd=new SqlCommand("INSERT INTO tb_venta_detalle(IdVenta,CodigoLibro,Cantidad,PrecioUnitario) VALUES(@id,@code,@qty,@price);",cn,tx))
+                            {
+                                cmd.Parameters.Add("@id",SqlDbType.Int).Value=sale;
+                                cmd.Parameters.Add("@code",SqlDbType.VarChar,7).Value=line.CodigoLibro;
+                                cmd.Parameters.Add("@qty",SqlDbType.Int).Value=line.Cantidad;
+                                var price=cmd.Parameters.Add("@price",SqlDbType.Decimal); price.Precision=10; price.Scale=2; price.Value=line.Precio;
+                                if(cmd.ExecuteNonQuery()!=1) throw new InvalidOperationException("No se pudo registrar detalle.");
+                            }
+                        }
+                        tx.Commit(); return true;
                     }
-                    catch (Exception ex)
+                    catch
                     {
-                        // Si ocurre cualquier mini error de tipo, de conexión, o caída de la BD
-                        // Aplicamos el Rollback e invertimos todo para devolver la BD a como estaba
-                        transaction.Rollback();
-                        throw new Exception("Error transaccional al procesar la venta: " + ex.Message);
+                        try { tx.Rollback(); } catch (InvalidOperationException) { }
+                        catch (SqlException) { }
+                        throw;
                     }
                 }
             }
-
-            return exito;
         }
     }
 }

@@ -45,8 +45,8 @@ CREATE TABLE tb_libro (
     Titulo VARCHAR(100),
     ISBN VARCHAR(50),
     CodigoEditorial INT FOREIGN KEY REFERENCES tb_editorial(CodigoEditorial),
-    Precio DECIMAL(10,2),
-    Stock INT
+    Precio DECIMAL(10,2) NOT NULL CHECK (Precio >= 0),
+    Stock INT NOT NULL CHECK (Stock >= 0)
 );
 GO
 
@@ -55,15 +55,15 @@ CREATE TABLE tb_venta_cabecera (
     IdVenta INT IDENTITY(1,1) PRIMARY KEY,
     Fecha DATETIME NOT NULL DEFAULT GETDATE(),
     IdUsuario INT NOT NULL FOREIGN KEY REFERENCES tb_usuario(IdUsuario),
-    Total DECIMAL(10,2) NOT NULL
+    Total DECIMAL(10,2) NOT NULL CHECK (Total >= 0)
 );
 GO
 
 CREATE TABLE tb_venta_detalle (
     IdVenta INT NOT NULL FOREIGN KEY REFERENCES tb_venta_cabecera(IdVenta),
     CodigoLibro VARCHAR(7) NOT NULL FOREIGN KEY REFERENCES tb_libro(CodigoLibro),
-    Cantidad INT NOT NULL,
-    PrecioUnitario DECIMAL(10,2) NOT NULL,
+    Cantidad INT NOT NULL CHECK (Cantidad > 0),
+    PrecioUnitario DECIMAL(10,2) NOT NULL CHECK (PrecioUnitario >= 0),
     PRIMARY KEY (IdVenta, CodigoLibro)
 );
 GO
@@ -75,10 +75,7 @@ INSERT INTO tb_rol (IdRol, Nombre) VALUES
 (3, 'Vendedor');
 GO
 
-INSERT INTO tb_usuario (NombreUsuario, Clave, IdRol) VALUES 
-('admin', 'admin123', 1),
-('bibliotecario', 'biblio123', 2),
-('user01', 'user123', 3);
+-- Las cuentas se aprovisionan fuera de este script con hashes individuales.
 GO
 
 -- DATOS DE PRUEBA: EDITORIALES Y LIBROS
@@ -102,19 +99,18 @@ GO
 
 -- 1. LOGIN
 CREATE OR ALTER PROCEDURE usp_validarUsuario
-    @NombreUsuario VARCHAR(50),
-    @Clave VARCHAR(100)
+    @NombreUsuario VARCHAR(50)
 AS
 BEGIN
     SET NOCOUNT ON;
     SELECT 
         u.IdUsuario, 
         u.NombreUsuario, 
-        u.IdRol, 
+        u.IdRol, u.Clave,
         r.Nombre AS RolNombre
     FROM tb_usuario u
     INNER JOIN tb_rol r ON u.IdRol = r.IdRol
-    WHERE u.NombreUsuario = @NombreUsuario AND u.Clave = @Clave AND u.Activo = 1;
+    WHERE u.NombreUsuario = @NombreUsuario AND u.Activo = 1;
 END;
 GO
 

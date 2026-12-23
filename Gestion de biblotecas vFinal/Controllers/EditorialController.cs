@@ -1,4 +1,5 @@
 ﻿using DAO_Implement;
+using Gestion_de_biblotecas_vFinal;
 using DocumentFormat.OpenXml.Drawing;
 using Dominio.Dominio;
 using System;
@@ -10,6 +11,7 @@ using System.Web.Mvc;
 
 namespace Gestion_de_Biblioteca.Controllers
 {
+    [CraiAuthorize]
     public class EditorialController : Controller
     {
         private static EditorialDAO _editorial = new EditorialDAO();
@@ -20,15 +22,17 @@ namespace Gestion_de_Biblioteca.Controllers
             return View(_editorial.GetList(new Editorial()));
         }
         // Mostrar formulario de creación
+        [HttpGet, CraiAdmin]
         public ActionResult Create()
         {
             return View();
         }
 
         // Procesar formulario de creación
-        [HttpPost]
+        [HttpPost, CraiAdmin, ValidateAntiForgeryToken]
         public ActionResult Create(Editorial editorial)
         {
+            if (!ModelState.IsValid || editorial == null || editorial.CodigoEditorial <= 0 || string.IsNullOrWhiteSpace(editorial.Nombre) || editorial.Nombre.Length > 150 || string.IsNullOrWhiteSpace(editorial.Pais) || editorial.Pais.Length > 150) return new HttpStatusCodeResult(400);
             int resultado = _editorial.Insertar(editorial);
 
             if (resultado == -1)
@@ -48,6 +52,7 @@ namespace Gestion_de_Biblioteca.Controllers
         }
 
         // Mostrar formulario de edición
+        [HttpGet, CraiAdmin]
         public ActionResult Edit(int id)
         {
             Editorial edi = _editorial.Find(id);
@@ -55,9 +60,10 @@ namespace Gestion_de_Biblioteca.Controllers
         }
 
         // Procesar edición
-        [HttpPost]
+        [HttpPost, CraiAdmin, ValidateAntiForgeryToken]
         public ActionResult Edit(Editorial editorial)
         {
+            if (!ModelState.IsValid || editorial == null || editorial.CodigoEditorial <= 0 || string.IsNullOrWhiteSpace(editorial.Nombre) || editorial.Nombre.Length > 150 || string.IsNullOrWhiteSpace(editorial.Pais) || editorial.Pais.Length > 150) return new HttpStatusCodeResult(400);
             int resultado = _editorial.Actualizar(editorial);
 
             if (resultado == 0)
