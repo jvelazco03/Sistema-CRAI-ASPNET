@@ -1,11 +1,11 @@
 # Estado
 Fecha: 2026-12-23 (Lima).
-Fase 1: diagnóstico estático, línea base, plan y brain documentados en la rama de profesionalización.
+F1: completada documentalmente en professionalization/phase-1-baseline, commit 1cb9bdad22e4c4765b9fb7b713f6a2653428d535.
+F2: línea base de ejecución reproducida; dos ejecuciones de Windows finalizaron con éxito.
 Repositorio: jvelazco03/Sistema-CRAI-ASPNET
-Base original de master: 300b64ecf422a545f5172c21af33802fe1b3ef52
-Rama de trabajo: professionalization/phase-1-baseline
-Master: conservar sin modificaciones; verificar su SHA antes y después de cualquier operación.
-El permiso para crear rama fue validado el 23/12/2026. La verificación del commit documental se realiza contra el historial y la comparación de GitHub.
-Build, ejecución, pruebas y análisis de dependencias: NO EJECUTADOS.
-Siguiente paso: F2, preparar entorno de Windows y SQL Server aislado, verificar restore/build, instalar esquema revisado y realizar smoke tests con datos sintéticos.
-No fusionar a master ni desplegar sin autorización expresa.
+Base original master: 300b64ecf422a545f5172c21af33802fe1b3ef52
+Rama de trabajo: professionalization/phase-2-stabilization
+Último commit de pruebas ejecutado: 954e1b7f1e8daf28a714aa9962a82456d7c124ed
+Evidencias: .brain/EVIDENCIAS_FASE2.md. Restore, build Release, esquema aislado (6 tablas/11 procedimientos), arranque, login válido/inválido, lectura de catálogo y venta interna sintética aprobados en smoke. T08 CRUD integral y verificaciones de seguridad siguen pendientes; no se afirma aptitud para producción.
+No se han alterado archivos de aplicación ni master; documentación y scripts de prueba únicamente. No se han realizado operaciones de pago ni despliegues.
+Siguiente paso: F3, priorizar seguridad e integridad mediante el diagnóstico privado; ejecutar la matriz restante y completar regresión de CRUD. No fusionar sin autorización.
