@@ -43,3 +43,6 @@ T13: dos llamadas al DAO sincronizadas con barrera, una sola unidad disponible, 
 T03, T04, T05, T06, T07, T08 y T10 cubren escenarios seleccionados, no una auditoría de seguridad exhaustiva. T09, T15, T16 y T17 pendientes, además de ampliaciones de matriz. El plan de adopción/migración es propuesto y no se ha aplicado a BD existente.
 ## Siguiente paso
 Ver TEST_MATRIX.md y scripts/phase3/README.md. Reproducir con scripts/phase3/Invoke-Regression.ps1. Mantener el informe detallado de riesgo en almacenamiento privado; no publicar detalles sensibles ni credenciales históricas. No fusionar a master sin aprobación.
+
+## Verificaciones complementarias
+Consultar [EVIDENCIAS_FASE3_COMPLEMENTARIAS.md](EVIDENCIAS_FASE3_COMPLEMENTARIAS.md) para resultados de CRUD, Excel, dependencias, fallo de exportación y bloqueos posteriores. F3 aún no cerrada.
