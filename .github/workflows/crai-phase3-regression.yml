@@ -21,6 +21,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Run isolated security regression
         shell: powershell
         run: .\scripts\phase3\Invoke-Regression.ps1
+      - name: Inventory and advisory review (public data only)
+        if: always()
+        shell: powershell
+        run: .\scripts\phase3\Verify-Dependencies.ps1

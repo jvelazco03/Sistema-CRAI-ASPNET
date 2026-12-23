@@ -232,12 +232,14 @@ try {
     Exec-Checked $exe @() 'concurrency.log'
     if ((Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_cabecera") -ne 2 -or (Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_detalle WHERE CodigoLibro='F200002'") -ne 1 -or (Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='F200002'") -ne 0) { throw 'Concurrency invariant failed' }
     Report $stage 'PASS'
+    . (Join-Path $PSScriptRoot 'Verify-Extended.ps1')
     $stage = 'T07_LOGOUT'
     $loggedOut = Invoke-WebRequest "$base/Usuario/Salir" -UseBasicParsing -WebSession $session -Method Post -Body @{__RequestVerificationToken=(Get-Token $catalog.Content)} -TimeoutSec 20
     if (@($session.Cookies.GetCookies([uri]$base) | Where-Object Name -eq '.ASPXAUTH').Count -ne 0) { throw 'Auth cookie remained' }
     $closed = Invoke-WebRequest "$base/Libro/Index" -UseBasicParsing -WebSession $session -TimeoutSec 20
     if ($closed.BaseResponse.ResponseUri.AbsolutePath -notmatch '/Usuario/Login') { throw 'Session remained authorized' }
     Report $stage 'PASS'
+    . (Join-Path $PSScriptRoot 'Verify-MigrationAndOutage.ps1')
     Report 'RESULT' 'REGRESSION_PASS'
 } catch {
     # Log only stage and exception type, not raw bodies/connection strings.

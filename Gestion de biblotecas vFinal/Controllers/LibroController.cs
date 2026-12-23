@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Web;
@@ -219,16 +220,29 @@ namespace Gestion_de_Biblioteca.Controllers
                 return new HttpStatusCodeResult(400);
             try
             {
+                // Bound the expanded package before ClosedXML parses it.
+                using (var archive = new ZipArchive(archivoExcel.InputStream, ZipArchiveMode.Read, true))
+                {
+                    if (archive.Entries.Count > 256 || archive.Entries.Sum(e => e.Length) > 16L * 1024 * 1024)
+                        return new HttpStatusCodeResult(400);
+                }
+                archivoExcel.InputStream.Position = 0;
                 var candidates = new List<Libro>();
                 var codes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 var allowed = new HashSet<int>(_editorial.GetList(new Editorial()).Select(x => x.CodigoEditorial));
                 using (var workbook = new XLWorkbook(archivoExcel.InputStream))
                 {
                     var sheet = workbook.Worksheet(1);
+                    var headers = new[] { "CodigoLibro", "Titulo", "ISBN", "CodigoEditorial", "Precio", "Stock" };
+                    for (int col = 1; col <= headers.Length; col++)
+                        if (sheet.Cell(1, col).HasFormula || sheet.Cell(1, col).GetString() != headers[col - 1])
+                            return new HttpStatusCodeResult(400);
                     var last = sheet.LastRowUsed();
                     if (last == null || last.RowNumber() > 501) return new HttpStatusCodeResult(400);
                     for (int row = 2; row <= last.RowNumber(); row++)
                     {
+                        for (int col = 1; col <= 6; col++)
+                            if (sheet.Cell(row, col).HasFormula) return new HttpStatusCodeResult(400);
                         int editorial, stock; decimal price;
                         if (!sheet.Cell(row,4).TryGetValue<int>(out editorial) ||
                             !sheet.Cell(row,5).TryGetValue<decimal>(out price) ||
@@ -252,7 +266,7 @@ namespace Gestion_de_Biblioteca.Controllers
             catch (Exception)
             {
                 System.Diagnostics.Trace.TraceError("CRAI import failed");
-                TempData["mensaje"] = "No se pudo completar la importación.";
+                return new HttpStatusCodeResult(400, "No se pudo completar la importacion");
             }
             return RedirectToAction("Index");
         }
