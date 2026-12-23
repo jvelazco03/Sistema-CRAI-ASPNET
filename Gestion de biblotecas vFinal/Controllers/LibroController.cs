@@ -8,7 +8,6 @@ using System.Web.Mvc;
 using ClosedXML.Excel;
 using DAO_Implement;
 using Gestion_de_biblotecas_vFinal;
-using DocumentFormat.OpenXml.Drawing;
 using Dominio.Dominio;
 using Gestion_de_Biblioteca.Models;
 
@@ -216,7 +215,7 @@ namespace Gestion_de_Biblioteca.Controllers
         public ActionResult Importar(HttpPostedFileBase archivoExcel)
         {
             if (archivoExcel == null || archivoExcel.ContentLength <= 0 || archivoExcel.ContentLength > 2 * 1024 * 1024 ||
-                !string.Equals(Path.GetExtension(archivoExcel.FileName), ".xlsx", StringComparison.OrdinalIgnoreCase))
+                !string.Equals(System.IO.Path.GetExtension(archivoExcel.FileName), ".xlsx", StringComparison.OrdinalIgnoreCase))
                 return new HttpStatusCodeResult(400);
             try
             {
