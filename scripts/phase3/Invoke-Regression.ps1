@@ -98,7 +98,16 @@ try {
     $stage = 'T02_LOCALDB_READY'
     $ready = $false
     for ($attempt=0; $attempt -lt 12; $attempt++) {
-        try { if ((Sql-Scalar $masterConn 'SELECT 1') -eq 1) { $ready=$true; break } }
+        try {
+            $info = (& $dbExe info $instance) -join [Environment]::NewLine
+            $pipe = [regex]::Match($info,'(?i)np:\\\\.\\pipe\\[^\r\n]+')
+            if ($pipe.Success) {
+                $source=$pipe.Value.Trim()
+                $masterConn="Data Source=$source;Initial Catalog=master;Integrated Security=True;Connect Timeout=5"
+                $conn="Data Source=$source;Initial Catalog=$database;Integrated Security=True;Connect Timeout=15"
+            }
+            if ((Sql-Scalar $masterConn 'SELECT 1') -eq 1) { $ready=$true; break }
+        }
         catch { Start-Sleep -Seconds 2 }
     }
     if (-not $ready) { throw 'Isolated LocalDB readiness check failed' }
