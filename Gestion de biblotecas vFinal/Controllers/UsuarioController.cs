@@ -7,48 +7,14 @@ using System.Web.Security;
 using Gestion_de_Biblioteca.Models;
 using DAO_Implement;
 using Dominio.Dominio;
+using Gestion_de_Biblioteca.Services;
 
 namespace Gestion_de_Biblioteca.Controllers
 {
-    // Bounded single-worker limiter. A distributed deployment needs shared counters.
-    internal static class LoginThrottle
-    {
-        private sealed class Bucket { public DateTime Expires; public int Count; }
-        private static readonly object Gate = new object();
-        private static readonly Dictionary<string,Bucket> Counters = new Dictionary<string,Bucket>(StringComparer.Ordinal);
-        private static readonly TimeSpan Window = TimeSpan.FromMinutes(15);
-        private static string Account(string name) { return "account:" + (name ?? "").Trim().ToUpperInvariant(); }
-        private static string Origin(string address) { return "origin:" + (address ?? "unknown"); }
-        private static Bucket Get(string key, DateTime now)
-        {
-            Bucket b;
-            if (!Counters.TryGetValue(key, out b) || b.Expires <= now)
-                Counters[key] = b = new Bucket { Expires = now.Add(Window) };
-            return b;
-        }
-        public static bool TryAcquire(string name, string address)
-        {
-            lock (Gate)
-            {
-                DateTime now = DateTime.UtcNow;
-                if (Counters.Count >= 4094)
-                    foreach (string key in Counters.Where(x => x.Value.Expires <= now).Select(x => x.Key).ToList()) Counters.Remove(key);
-                if (Counters.Count >= 4094) return false; // fail closed until a bucket expires
-                var account = Get(Account(name), now);
-                var origin = Get(Origin(address), now);
-                if (account.Count >= 5 || origin.Count >= 40) return false;
-                account.Count++; origin.Count++;
-                return true;
-            }
-        }
-        public static void Success(string name)
-        {
-            lock (Gate) Counters.Remove(Account(name));
-        }
-    }
     public class UsuarioController : Controller
     {
-        private UsuarioDAO usuarioDAO = new UsuarioDAO();
+        private static readonly LoginThrottle Throttle = new LoginThrottle(() => DateTime.UtcNow);
+        private readonly UsuarioDAO usuarioDAO = new UsuarioDAO();
 
         // GET: Usuario/Login
         [AllowAnonymous, HttpGet]
@@ -64,7 +30,7 @@ namespace Gestion_de_Biblioteca.Controllers
         {
             if (modelo != null && ModelState.IsValid)
             {
-                if (!LoginThrottle.TryAcquire(modelo.Usuario, Request.UserHostAddress))
+                if (!Throttle.TryAcquire(modelo.Usuario, Request.UserHostAddress))
                 {
                     Response.StatusCode = 429;
                     Response.TrySkipIisCustomErrors = true;
@@ -77,7 +43,7 @@ namespace Gestion_de_Biblioteca.Controllers
 
                     if (oUsuario != null)
                     {
-                        LoginThrottle.Success(modelo.Usuario);
+                        Throttle.Success(modelo.Usuario);
                         Session.Clear();
                         FormsAuthentication.SetAuthCookie(oUsuario.NombreUsuario, false);
 

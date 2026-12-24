@@ -42,7 +42,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Alert.cs" />
+    <Compile Include="CartRules.cs" />
+    <Compile Include="LibroRules.cs" />
     <Compile Include="DTO\CarritoDTO.cs" />
     <Compile Include="DTO\LibroDTO.cs" />
     <Compile Include="DTO\UsuarioDTO.cs" />

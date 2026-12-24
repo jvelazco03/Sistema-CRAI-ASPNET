@@ -95,6 +95,19 @@ try {
     $app = Join-Path $root 'Gestion de biblotecas vFinal'
     if (-not (Test-Path (Join-Path $app 'bin/Gestion de biblotecas vFinal.dll'))) { throw 'Web assembly missing' }
     Report $stage 'PASS'
+    $stage = 'T18_RULES_HARNESS'
+    $ruleDir = Join-Path $logDir 'rules-harness'
+    New-Item -ItemType Directory -Path $ruleDir | Out-Null
+    $ruleBin = Join-Path $app 'bin'
+    Copy-Item (Join-Path $ruleBin '*.dll') -Destination $ruleDir
+    $ruleExe = Join-Path $ruleDir 'RulesCheck.exe'
+    $ruleCompiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+    Exec-Checked $ruleCompiler @('/nologo','/target:exe',("/out:"+$ruleExe),("/reference:"+(Join-Path $ruleDir 'Dominio.Dominio.dll')),("/reference:"+(Join-Path $ruleDir 'Gestion de biblotecas vFinal.dll')),(Join-Path $root 'scripts/phase4/RulesCheck.cs')) 'rules-build.log'
+    Exec-Checked $ruleExe @() 'rules.log'
+    $ruleMarkers = @(Get-Content (Join-Path $logDir 'rules.log') | Where-Object { $_ -match '^CRAI_EVIDENCE T18_(DOMAIN_RULES|THROTTLE_CLOCK_ORIGIN|FLASH_DATA)=PASS$' })
+    if ($ruleMarkers.Count -ne 3) { throw 'Missing rule evidence' }
+    $ruleMarkers | ForEach-Object { Write-Host $_ }
+    Report $stage 'PASS'
     $stage = 'T02_LOCALDB_READY'
     $ready = $false
     $deadline=[DateTime]::UtcNow.AddMinutes(6)
@@ -195,6 +208,10 @@ try {
     if ($cart.StatusCode -ne 200 -or $cart.Content -notmatch 'CRAI F2 Fixture') { throw 'Fixture not in cart' }
     $order = Invoke-WebRequest "$base/Venta/ProcesarVenta" -UseBasicParsing -WebSession $session -Method Post -Body @{ __RequestVerificationToken=(Get-Token $cart.Content) } -TimeoutSec 30
     if ($order.StatusCode -ne 200) { throw 'Synthetic sale response unexpected' }
+    $stage = 'T18_FLASH_RENDER'
+    if ($order.Content -notmatch 'Venta registrada con' -or $order.Content -notmatch 'alert alert-success' -or $order.Content -match 'sweetalert2|Swal\.fire') { throw 'Expected encoded local flash message' }
+    Report $stage 'PASS'
+    $stage = 'T11_SYNTHETIC_SALE'
     $headers = Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_cabecera WHERE Total=10"
     $details = Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_detalle d INNER JOIN tb_venta_cabecera c ON c.IdVenta=d.IdVenta WHERE d.CodigoLibro='F200001' AND d.Cantidad=1 AND d.PrecioUnitario=10 AND c.Total=10"
     $stock = Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='F200001'"

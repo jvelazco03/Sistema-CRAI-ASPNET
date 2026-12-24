@@ -31,6 +31,8 @@ const state=(name)=>console.log('CRAI_EVIDENCE '+name+'=PASS');
    await page.locator('#Usuario').fill(user);await page.locator('#Password').fill(password);
    await Promise.all([page.waitForURL(/\/Libro(?:\/Index)?/),page.locator('button[type=submit]').click()]);
    await page.locator('input[name=searchString]').waitFor();
+   const catalogScripts=await page.locator('script[src]').evaluateAll(nodes=>nodes.map(n=>new URL(n.src).origin));
+   assert.ok(catalogScripts.every(x=>x===base.origin),'Catalog JavaScript is not local');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+2),'catalog horizontal overflow');
    const catalogImage=await page.screenshot(); assert.ok(catalogImage.length>1000);
    if(name==='MOBILE'){

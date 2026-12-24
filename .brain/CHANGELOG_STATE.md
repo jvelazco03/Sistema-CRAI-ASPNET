@@ -15,3 +15,5 @@
 - 2026-12-24 — F3: LocalDB arrancado antes de build y matriz Windows 2022/2025; SQL Developer 2022 independiente. Run 51626731167 4/4 jobs aprobados; T10, T15, migración y reset aprobados. Aviso OSV identificado y jQuery.Validation actualizado a 1.21.0, JS debug/min y bundle alineados; run 51627089936 4/4 jobs aprobados, 0 avisos en alcance. Run 51627526080 cf9729a19bb1483ce21a91334a59a212ab42a3bc 4/4 jobs aprobados, matriz acceso/roles/CSRF y concurrencia web. Evidencias y ADR 0003 actualizados; pendientes operativos y endurecimiento registrados. Sin pago ni cambios a master.
 
 - 2026-12-24 — F3 cierre técnico: límite login, recuperación offline, sellos sesión, importación Excel atómica/estricta, assets de login local; browser Edge y backup/restore SQL. Run 51643845198 bb906557894d036f73c51e435ebed931faa50525 4/4 jobs success y 39 marcadores T PASS por entorno Windows. Evidencias, runbook y ADR 0004 incorporados. Pendientes preproducción explicitados. Master intacta.
+
+- 2026-12-24 F4: rama desde c038f910f9704725dc1e0fa13742e29116c7c036. Refactor incremental, alertas locales y harness T18; CI aún pendiente de registrar.

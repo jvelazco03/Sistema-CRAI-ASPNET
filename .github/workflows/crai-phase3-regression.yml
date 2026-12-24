@@ -1,11 +1,12 @@
-name: CRAI Phase 3 regression
+name: CRAI Phase 4 regression
 on:
   push:
     branches:
-      - professionalization/phase-3-security
+      - professionalization/phase-4-architecture
     paths:
       - '.github/workflows/crai-phase3-regression.yml'
       - 'scripts/phase3/**'
+      - 'scripts/phase4/**'
       - 'DAO_Implement/**'
       - 'Dominio.Dominio/**'
       - 'Gestion de biblotecas vFinal/**'

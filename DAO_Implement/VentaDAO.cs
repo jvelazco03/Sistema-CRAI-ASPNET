@@ -9,15 +9,20 @@ namespace DAO_Implement
 {
     public class VentaDAO
     {
-        // Prices are resolved inside the transaction; caller-supplied total and prices are never trusted.
+        // Compatibility overload for existing callers; the total is never trusted.
         public bool RegistrarVenta(List<CarritoDTO> lineasCarrito, decimal totalVenta, int idUsuario)
         {
+            return RegistrarVenta(lineasCarrito, idUsuario);
+        }
+
+        public bool RegistrarVenta(List<CarritoDTO> lineasCarrito, int idUsuario)
+        {
             if (idUsuario <= 0 || lineasCarrito == null || lineasCarrito.Count == 0 ||
-                lineasCarrito.Any(i => i == null || string.IsNullOrWhiteSpace(i.CodigoLibro) || i.CodigoLibro.Length > 7 || i.Cantidad <= 0 || i.Cantidad > 10000)) return false;
+                lineasCarrito.Any(i => i == null || !Dominio.Dominio.CartRules.ValidRequest(i.CodigoLibro, i.Cantidad))) return false;
             var lines = lineasCarrito.GroupBy(x => x.CodigoLibro, StringComparer.OrdinalIgnoreCase)
                 .Select(g => new { Codigo = g.Key, Cantidad = g.Sum(x => (long)x.Cantidad) })
                 .OrderBy(x => x.Codigo, StringComparer.OrdinalIgnoreCase).ToList();
-            if (lines.Any(x => x.Cantidad > 10000)) return false;
+            if (lines.Any(x => x.Cantidad > Dominio.Dominio.CartRules.MaxQuantity)) return false;
             using (var cn = new SqlConnection(ConexionDAO.cn))
             {
                 cn.Open();

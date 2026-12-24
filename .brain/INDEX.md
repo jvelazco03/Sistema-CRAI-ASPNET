@@ -10,3 +10,6 @@ Git es fuente de verdad del código y documentación técnica no sensible. Mante
 - [Cierre técnico F3](EVIDENCIAS_FASE3_CIERRE.md): pruebas de los cuatro pendientes y límites.
 - [Runbook recuperación y respaldo](RUNBOOK_FASE3_RECUPERACION.md): procedimiento administrativo sin producción.
 - [ADR 0004](adr/0004-cierre-seguridad-laboratorio.md): decisiones de seguridad y alcance.
+
+- [Arquitectura F4](ARQUITECTURA_FASE4.md): alcance, mapa de capas y criterios de salida.
+- [ADR 0005](adr/0005-refactor-incremental.md): reglas puras, servicios de aplicación y alertas tipadas.

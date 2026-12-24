@@ -7,15 +7,16 @@ using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
+using Gestion_de_Biblioteca.Models;
 
 namespace Gestion_de_Biblioteca.Controllers
 {
     [CraiAuthorize]
     public class EditorialController : Controller
     {
-        private static EditorialDAO _editorial = new EditorialDAO();
+        private readonly EditorialDAO _editorial = new EditorialDAO();
 
-        // TempData["AlertMessage"] = Alert.SweetAlertInfo("Bienvenido");
+        // TempData["AlertMessage"] = FlashMessage.Info("Bienvenido");
         public ActionResult Index()
         {
             return View(_editorial.GetList(new Editorial()));
@@ -36,17 +37,17 @@ namespace Gestion_de_Biblioteca.Controllers
 
             if (resultado == -1)
             {
-                TempData["AlertMessage"] = Alert.SweetAlertError("El codigo de editorial ya existe");
+                TempData["AlertMessage"] = FlashMessage.Error("El codigo de editorial ya existe");
                 return View(editorial);
             }
             if (resultado == 0)
             {
-                TempData["AlertMessage"] = Alert.SweetAlertError("No se pudo registrar la editorial");
+                TempData["AlertMessage"] = FlashMessage.Error("No se pudo registrar la editorial");
                 return View(editorial);
 
             }
 
-            TempData["AlertMessage"] = Alert.SweetAlertSuccess("editorial registrado correctamente");
+            TempData["AlertMessage"] = FlashMessage.Success("editorial registrado correctamente");
             return RedirectToAction("Index");
         }
 
@@ -67,12 +68,12 @@ namespace Gestion_de_Biblioteca.Controllers
 
             if (resultado == 0)
             {
-                TempData["AlertMessage"] = Alert.SweetAlertError("No se pudo Actualizar la editorial");
+                TempData["AlertMessage"] = FlashMessage.Error("No se pudo Actualizar la editorial");
                 return View(editorial);
 
             }
 
-            TempData["AlertMessage"] = Alert.SweetAlertSuccess("editorial Actualizado correctamente");
+            TempData["AlertMessage"] = FlashMessage.Success("editorial Actualizado correctamente");
             return RedirectToAction("Index");
         }
 

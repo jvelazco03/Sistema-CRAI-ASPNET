@@ -26,3 +26,9 @@ Ejecución histórica complementaria: 51414561649 (parcial); reintentos 51415081
 Revalidación del 24/12: 51626731167, 51627089936, 51627526080. T17, controles de tasa y recuperación formal, restauración y endurecimiento adicional pendientes; F3 verificación técnica prioritaria aprobada, no certificación de producción.
 
 Cierre 24/12: 51643845198; alcance de laboratorio aprobado. Las limitaciones anteriores relativas a T17, control de tasa, recuperación, restauración y Excel se actualizan en EVIDENCIAS_FASE3_CIERRE.md. Requisitos de producción no certificados.
+
+## F4 — pendiente de ejecución y lectura de evidencia
+- T18_DOMAIN_RULES: libro, cantidades, fusión de líneas, precio del catálogo, stock y límites; sin SQL.
+- T18_THROTTLE_CLOCK_ORIGIN: cuenta normalizada, ventana, éxito, origen compartido y expiración simulada; no multiworker.
+- T18_FLASH_DATA: mensaje tipado, contenido literal; T18_FLASH_RENDER: confirmación real HTTP, sin SweetAlert; catálogo con JS local en Edge.
+- T18_RULES_HARNESS: ejecutable contra ensamblados compilados. Reejecutar pruebas F3 en los cuatro jobs, incluidos Excel, CRUD, transacción, migración y backup.

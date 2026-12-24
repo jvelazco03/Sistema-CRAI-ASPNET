@@ -44,16 +44,13 @@ namespace Gestion_de_biblotecas_vFinal.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult AgregarCarrito(string codigo, int cantidad)
         {
-            if (!ModelState.IsValid || string.IsNullOrWhiteSpace(codigo) || codigo.Length > 7 || cantidad <= 0 || cantidad > 10000)
+            if (!ModelState.IsValid || !CartRules.ValidRequest(codigo, cantidad))
                 return new HttpStatusCodeResult(400);
             var book = new LibroDAO().Find(codigo);
-            if (book == null || book.Precio < 0) return HttpNotFound();
             var carrito = Session["Carrito"] as List<CarritoDTO> ?? new List<CarritoDTO>();
-            var line = carrito.FirstOrDefault(x => string.Equals(x.CodigoLibro, book.CodigoLibro, StringComparison.OrdinalIgnoreCase));
-            long total = cantidad + (line == null ? 0L : line.Cantidad);
-            if (total > book.Stock || total > 10000) return new HttpStatusCodeResult(400);
-            if (line == null) carrito.Add(new CarritoDTO { CodigoLibro = book.CodigoLibro, Titulo = book.Titulo, Precio = book.Precio, Cantidad = cantidad });
-            else { line.Cantidad = (int)total; line.Precio = book.Precio; }
+            var result = CartRules.Add(carrito, book, cantidad);
+            if (result == CartAddResult.NotFound) return HttpNotFound();
+            if (result != CartAddResult.Added) return new HttpStatusCodeResult(400);
             Session["Carrito"] = carrito;
             return RedirectToAction("VerCarrito");
         }
@@ -79,7 +76,7 @@ namespace Gestion_de_biblotecas_vFinal.Controllers
                 {
                     carrito.Remove(item);
                     Session["Carrito"] = carrito;
-                    TempData["AlertMessage"] = Alert.SweetAlertInfo("Material retirado de la bandeja");
+                    TempData["AlertMessage"] = FlashMessage.Info("Material retirado de la bandeja");
                 }
             }
             return RedirectToAction("VerCarrito");
@@ -100,7 +97,7 @@ namespace Gestion_de_biblotecas_vFinal.Controllers
                 // Validación del Carrito
                 if (Session["Carrito"] == null)
                 {
-                    TempData["AlertMessage"] = Alert.SweetAlertError("El carrito se encuentra vacío.");
+                    TempData["AlertMessage"] = FlashMessage.Error("El carrito se encuentra vacío.");
                     return RedirectToAction("VerCarrito");
                 }
 
@@ -110,18 +107,14 @@ namespace Gestion_de_biblotecas_vFinal.Controllers
                 // Extraer IdUsuario de la sesión validada
                 if (Session["IdUsuario"] == null)
                 {
-                    TempData["AlertMessage"] = Alert.SweetAlertError("La sesión ha expirado o no se pudo validar tu usuario.");
+                    TempData["AlertMessage"] = FlashMessage.Error("La sesión ha expirado o no se pudo validar tu usuario.");
                     return RedirectToAction("Login", "Usuario");
                 }
 
                 int idUsuario = Convert.ToInt32(Session["IdUsuario"]);
 
-                // Re-calcular total por seguridad backend para inyectar al DAO
-                decimal totalVenta = 0; // El DAO calcula el total con precios de la base.
-
-                // Ejecución Transaccional del DAO
-                VentaDAO ventaDAO = new VentaDAO();
-                bool exito = ventaDAO.RegistrarVenta(listaCarrito, totalVenta, idUsuario);
+                // The transaction resolves authoritative prices from SQL.
+                bool exito = new VentaDAO().RegistrarVenta(listaCarrito, idUsuario);
 
                 if (exito)
                 {
@@ -129,19 +122,19 @@ namespace Gestion_de_biblotecas_vFinal.Controllers
                     Session["Carrito"] = null;
 
                     // Alerta nativa de éxito y ruta al Catálogo
-                    TempData["AlertMessage"] = Alert.SweetAlertSuccess("¡Venta registrada con éxito!");
+                    TempData["AlertMessage"] = FlashMessage.Success("¡Venta registrada con éxito!");
                     return RedirectToAction("Index", "Libro");
                 }
                 else
                 {
-                    TempData["AlertMessage"] = Alert.SweetAlertError("No se pudo registrar la venta. Revise el carrito.");
+                    TempData["AlertMessage"] = FlashMessage.Error("No se pudo registrar la venta. Revise el carrito.");
                     return RedirectToAction("VerCarrito");
                 }
             }
             catch (Exception)
             {
                 // Mostrando captura estricta del Transaction.Rollback() a la vista sin romperla
-                TempData["AlertMessage"] = Alert.SweetAlertError("No se pudo procesar la venta.");
+                TempData["AlertMessage"] = FlashMessage.Error("No se pudo procesar la venta.");
                 return RedirectToAction("VerCarrito");
             }
         }

@@ -69,6 +69,11 @@
         </div>
     </nav>
     <div class="container body-content">
+        @{ var flash = TempData["AlertMessage"] as Gestion_de_Biblioteca.Models.FlashMessage; }
+        @if (flash != null)
+        {
+            <div class="alert @flash.CssClass mt-3" role="alert"><strong>@flash.Title:</strong> @flash.Text</div>
+        }
         @RenderBody()
         <hr />
         <footer>
@@ -80,13 +85,5 @@
     @Scripts.Render("~/bundles/bootstrap")
     @RenderSection("scripts", required: false)
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-    @{
-        if (TempData["AlertMessage"] != null)
-        {
-            @Html.Raw(TempData["AlertMessage"])
-        }
-    }
 </body>
 </html>

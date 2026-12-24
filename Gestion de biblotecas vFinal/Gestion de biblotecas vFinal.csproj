@@ -164,6 +164,9 @@
     <Compile Include="Controllers\LibroController.cs" />
     <Compile Include="Controllers\UsuarioController.cs" />
     <Compile Include="Controllers\VentaController.cs" />
+    <Compile Include="Services\ExcelCatalog.cs" />
+    <Compile Include="Services\LoginThrottle.cs" />
+    <Compile Include="Models\FlashMessage.cs" />
     <Compile Include="Models\LibroPaginadoViewModel.cs" />
     <Compile Include="Models\LoginViewModel.cs" />
     <Compile Include="Models\VentaViewModel.cs" />
