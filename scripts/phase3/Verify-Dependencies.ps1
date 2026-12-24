@@ -11,6 +11,14 @@ $queries=@($packages | ForEach-Object { @{package=@{name=$_.id;ecosystem='NuGet'
 foreach($mapping in @(@{nuget='jQuery';npm='jquery'},@{nuget='bootstrap';npm='bootstrap'},@{nuget='jQuery.Validation';npm='jquery-validation'},@{nuget='Modernizr';npm='modernizr'})){
     foreach($p in @($packages | Where-Object id -eq $mapping.nuget)){$queries+=@{package=@{name=$mapping.npm;ecosystem='npm'};version=$p.version}}
 }
+$validation=@($packages | Where-Object id -eq 'jQuery.Validation')
+if($validation.Count -ne 1){throw 'Unexpected validation package inventory'}
+foreach($file in @('jquery.validate.js','jquery.validate.min.js')){
+    $asset=Get-Content -LiteralPath (Join-Path 'Gestion de biblotecas vFinal/Scripts' $file) -Raw
+    if($asset -notmatch ('jQuery Validation Plugin\s*-?\s*v'+[regex]::Escape($validation[0].version)+'\b')){throw 'Validation asset version mismatch'}
+}
+if(Test-Path 'Gestion de biblotecas vFinal/Scripts/jquery.validate-vsdoc.js'){throw 'Old design-time copy remains'}
+Evidence 'T16_VALIDATION_ASSETS' 'MATCH_MANIFEST'
 Evidence 'T16_MANIFESTS' $manifests.Count
 Evidence 'T16_NUGET_PACKAGES' $packages.Count
 Evidence 'T16_OSV_QUERIES' $queries.Count
