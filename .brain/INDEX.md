@@ -15,3 +15,6 @@ Git es fuente de verdad del código y documentación técnica no sensible. Mante
 - [ADR 0005](adr/0005-refactor-incremental.md): reglas puras, servicios de aplicación y alertas tipadas.
 
 - [Evidencias F4](EVIDENCIAS_FASE4.md): run 51651973197, cuatro jobs, marcadores y alcance.
+
+- [Plan F5](PLAN_FASE5.md): carga, accesibilidad, observabilidad y CI.
+- [ADR 0006](adr/0006-quality-gates.md): criterios de calidad y límites.

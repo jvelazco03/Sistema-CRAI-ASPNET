@@ -1,16 +1,22 @@
-name: CRAI Phase 4 regression
+name: CRAI Phase 5 quality
 on:
   push:
     branches:
-      - professionalization/phase-4-architecture
+      - professionalization/phase-5-quality
     paths:
       - '.github/workflows/crai-phase3-regression.yml'
       - 'scripts/phase3/**'
       - 'scripts/phase4/**'
+      - 'scripts/phase5/**'
+      - 'Dominio.Repositorio/**'
+      - '*.sln'
       - 'DAO_Implement/**'
       - 'Dominio.Dominio/**'
       - 'Gestion de biblotecas vFinal/**'
       - 'Libreria.sql'
+concurrency:
+  group: crai-phase5-quality-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -27,7 +33,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Run isolated security regression
+      - name: Run isolated full regression and quality checks
         shell: powershell
         run: .\scripts\phase3\Invoke-Regression.ps1
   dependencies:

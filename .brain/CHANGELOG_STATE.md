@@ -19,3 +19,5 @@
 - 2026-12-24 F4: rama desde c038f910f9704725dc1e0fa13742e29116c7c036. Refactor incremental, alertas locales y harness T18; CI aún pendiente de registrar.
 
 - 2026-12-24 F4: cierre técnico incremental, código 60c767f3ff13015db7a939ef27a8bf8421ed46d6, run 51651973197 4/4 jobs success. Evidencias F4 y límites registrados; master y F3 intactos.
+
+- 2026-12-24 F5: rama propia base 6ced7c288f52db6d26b3e1eac1627dfb99a2e2c3. Paginación acotada, navegación semántica, correlación de solicitudes, gates y carga sintética; resultados pendientes.

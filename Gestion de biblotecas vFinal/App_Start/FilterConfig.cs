@@ -39,7 +39,7 @@ namespace Gestion_de_biblotecas_vFinal
         {
             if (context.ExceptionHandled) return;
             bool requestError = context.Exception is HttpAntiForgeryException;
-            var id = Guid.NewGuid().ToString("N");
+            var id = context.HttpContext.Items["CRAI.RequestId"] as string ?? Guid.NewGuid().ToString("N");
             System.Diagnostics.Trace.TraceError("CRAI error {0}; type={1}", id, context.Exception.GetType().Name);
             context.ExceptionHandled = true;
             context.HttpContext.Response.StatusCode = requestError ? 400 : 500;

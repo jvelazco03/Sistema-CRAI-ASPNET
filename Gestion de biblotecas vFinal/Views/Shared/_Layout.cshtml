@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta charset="utf-8" />
@@ -16,14 +16,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark shadow-sm">
+    <a class="visually-hidden-focusable" href="#main-content">Saltar al contenido</a>
+    <nav aria-label="Navegación principal" class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark shadow-sm">
         <div class="container">
             @Html.ActionLink("CRAI - Sistema de Gestión Bibliotecaria", "Index", "Home", new { area = "" }, new { @class = "navbar-brand text-white fw-bold text-wrap", style = "max-width:75%;white-space:normal" })
-            <button type="button" class="navbar-toggler flex-shrink-0" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Alternar navegación" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
+            <button type="button" class="navbar-toggler flex-shrink-0" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" title="Alternar navegación" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Alternar navegación">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
+            <div id="navbarSupportedContent" class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
                 @if (User.Identity.IsAuthenticated)
                 {
                     <ul class="navbar-nav flex-grow-1">
@@ -74,7 +75,7 @@
         {
             <div class="alert @flash.CssClass mt-3" role="alert"><strong>@flash.Title:</strong> @flash.Text</div>
         }
-        @RenderBody()
+        <main id="main-content" tabindex="-1">@RenderBody()</main>
         <hr />
         <footer>
             <p>&copy; @DateTime.Now.Year - CRAI - Sistema de Gestión Bibliotecaria</p>

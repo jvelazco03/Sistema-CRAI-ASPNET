@@ -6,3 +6,5 @@ Master original: 300b64ecf422a545f5172c21af33802fe1b3ef52. No merge, despliegue,
 Ver ARQUITECTURA_FASE4.md, EVIDENCIAS_FASE4.md y ADR 0005. Dominio, Excel, limitador, alertas tipadas y una lectura redundante refactorizados y regresión verificada. Sin nuevas dependencias ni cambio de esquema.
 Pendientes: pruebas de carga y optimización medida, sesiones/limitador compartidos según topología (prueba de origen y expiración ahora cubierta por reloj simulado), CSS/iconos/fuentes CDN, accesibilidad y revisión manual, HTTPS, monitoreo, recuperación/retención real autorizada y condiciones de adopción de F3. No lista para producción.
 Siguiente: F5 CI y pruebas ampliadas en rama independiente, con autorización; sin merge a master.
+
+F5 EN EJECUCIÓN: professionalization/phase-5-quality, base 6ced7c288f52db6d26b3e1eac1627dfb99a2e2c3. Calidad y rendimiento sintéticos, ver PLAN_FASE5.md. Pendiente de ejecutar y revisar CI. No despliegue ni configuración facturable.

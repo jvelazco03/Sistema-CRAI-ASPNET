@@ -22,6 +22,7 @@ Evidence 'T16_VALIDATION_ASSETS' 'MATCH_MANIFEST'
 Evidence 'T16_MANIFESTS' $manifests.Count
 Evidence 'T16_NUGET_PACKAGES' $packages.Count
 Evidence 'T16_OSV_QUERIES' $queries.Count
+$dependencyGate=$false
 try{
     $answer=Invoke-RestMethod -Uri 'https://api.osv.dev/v1/querybatch' -Method Post -ContentType 'application/json' -Body (@{queries=$queries}|ConvertTo-Json -Depth 6 -Compress) -TimeoutSec 45
     if(@($answer.results).Count -ne $queries.Count){throw 'Incomplete advisory response'}
@@ -41,7 +42,7 @@ try{
     Evidence 'T16_OSV_MATCHED_QUERIES' $hits
     Evidence 'T16_OSV_UNIQUE_ADVISORIES' @($ids|Sort-Object -Unique).Count
     if($hits -gt 0){Evidence 'T16_DEPENDENCIES' 'FINDINGS_REQUIRE_REMEDIATION'}
-    else{Evidence 'T16_DEPENDENCIES' 'NO_KNOWN_MATCHES_IN_SCOPE'}
+    else{Evidence 'T16_DEPENDENCIES' 'NO_KNOWN_MATCHES_IN_SCOPE';$dependencyGate=$true}
 }catch{Evidence 'T16_DEPENDENCIES' 'BLOCKED_OR_INCOMPLETE';Evidence 'T16_OSV_ERROR_TYPE' $_.Exception.GetType().Name}
 # Limited heuristic history scan: report only counts, never values or matching paths.
 $commits=@(git rev-list HEAD)
@@ -56,4 +57,6 @@ Evidence 'T16_HISTORY_COMMITS' $commits.Count
 Evidence 'T16_HISTORY_COMMITS_WITH_INDICATORS' $historical
 Evidence 'T16_HISTORY' 'HEURISTIC_ONLY_REVIEW_REQUIRED'
 
+if(-not $dependencyGate){Evidence 'T19_DEPENDENCY_GATE' 'NOT_PASS';exit 1}
+Evidence 'T19_DEPENDENCY_GATE' 'PASS'
 exit 0

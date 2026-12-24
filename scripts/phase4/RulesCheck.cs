@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using Dominio.Dominio;
 using Dominio.Dominio.DTO;
 using Gestion_de_Biblioteca.Services;
@@ -43,6 +45,16 @@ public static class RulesCheck
         Check(origins.TryAcquire("new","other"));
         now=now.AddMinutes(15); Check(origins.TryAcquire("new","same"));
         Console.WriteLine("CRAI_EVIDENCE T18_THROTTLE_CLOCK_ORIGIN=PASS");
+
+        var parallel = new LoginThrottle(() => now);
+        int accepted = 0;
+        Parallel.For(0, 64, i => { if (parallel.TryAcquire("same", "origin"+i)) Interlocked.Increment(ref accepted); });
+        Check(accepted == 5);
+        var bound = new LoginThrottle(() => now);
+        for (int i=0;i<2047;i++) Check(bound.TryAcquire("account"+i,"origin"+i));
+        Check(!bound.TryAcquire("new","new"));
+        now=now.AddMinutes(15); Check(bound.TryAcquire("new","new"));
+        Console.WriteLine("CRAI_EVIDENCE T19_THROTTLE_CAPACITY_CONCURRENCY=PASS");
 
         var flash = FlashMessage.Error("<script>fixture</script>");
         Check(flash.Text == "<script>fixture</script>" && flash.CssClass == "alert-danger");

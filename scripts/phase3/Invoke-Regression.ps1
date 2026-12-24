@@ -104,8 +104,8 @@ try {
     $ruleCompiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
     Exec-Checked $ruleCompiler @('/nologo','/target:exe',("/out:"+$ruleExe),("/reference:"+(Join-Path $ruleDir 'Dominio.Dominio.dll')),("/reference:"+(Join-Path $ruleDir 'Gestion de biblotecas vFinal.dll')),(Join-Path $root 'scripts/phase4/RulesCheck.cs')) 'rules-build.log'
     Exec-Checked $ruleExe @() 'rules.log'
-    $ruleMarkers = @(Get-Content (Join-Path $logDir 'rules.log') | Where-Object { $_ -match '^CRAI_EVIDENCE T18_(DOMAIN_RULES|THROTTLE_CLOCK_ORIGIN|FLASH_DATA)=PASS$' })
-    if ($ruleMarkers.Count -ne 3) { throw 'Missing rule evidence' }
+    $ruleMarkers = @(Get-Content (Join-Path $logDir 'rules.log') | Where-Object { $_ -match '^CRAI_EVIDENCE (?:T18_(DOMAIN_RULES|THROTTLE_CLOCK_ORIGIN|FLASH_DATA)|T19_THROTTLE_CAPACITY_CONCURRENCY)=PASS$' })
+    if ($ruleMarkers.Count -ne 4) { throw 'Missing rule evidence' }
     $ruleMarkers | ForEach-Object { Write-Host $_ }
     Report $stage 'PASS'
     $stage = 'T02_LOCALDB_READY'

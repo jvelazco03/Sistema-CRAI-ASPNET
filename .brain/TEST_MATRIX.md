@@ -32,3 +32,6 @@ Cierre 24/12: 51643845198; alcance de laboratorio aprobado. Las limitaciones ant
 - T18_THROTTLE_CLOCK_ORIGIN: cuenta normalizada, ventana, éxito, origen compartido y expiración simulada; no multiworker.
 - T18_FLASH_DATA: mensaje tipado, contenido literal; T18_FLASH_RENDER: confirmación real HTTP, sin SweetAlert; catálogo con JS local en Edge.
 - T18_RULES_HARNESS: ejecutable contra ensamblados compilados. Regresión F3 reejecutada en los cuatro jobs: 44 T PASS por Windows, 5 T PASS en SQL container, revisión OSV sin coincidencias en alcance. Ver EVIDENCIAS_FASE4.md.
+
+## F5 — pendiente de evidencia
+T19_LOAD_HTTP: 120 GET autenticados, 6 sesiones independientes, 2000 libros sintéticos, p95 <=3000ms y máximo <=10000ms en CI, cero errores; T19_LOAD_INTEGRITY: inventario intacto. T19_PAGINATION: 400 páginas, 5 por página, máximo 9 enlaces activos, primera/última; T19_KEYBOARD_ACCESSIBILITY: foco y landmarks/etiquetas en Edge móvil; T19_CORRELATION: encabezado generado por servidor y referencia de error 400; T19_THROTTLE_CAPACITY_CONCURRENCY: 64 intentos simultáneos, máximo 5, 4094 claves, expiración; T19_DEPENDENCY_GATE: respuesta OSV completa y cero coincidencias, falla si bloqueada o hallazgos. Regresiones anteriores y backup/restore se reejecutan.

@@ -3,6 +3,6 @@ F1 Diagnóstico: SHA fijado, brain y plan; completado, commit 1cb9bdad22e4c4765b
 F2 Entorno reproducible: línea base de smoke completada; restore, build, esquema aislado, fixtures y smoke de login, catálogo y venta registrados. CRUD completo y pruebas restantes pendientes.
 F3 Seguridad e integridad: cierre técnico de laboratorio 51643845198, 4/4 jobs success. Cuatro pendientes acordados implementados y verificados; producción no certificada; ver EVIDENCIAS_FASE3_CIERRE.md.
 F4 Calidad de arquitectura: cierre técnico incremental en professionalization/phase-4-architecture, run 51651973197, 4/4 jobs success. Reglas puras, Excel y limitador extraídos, alertas sin JavaScript externo, lectura duplicada eliminada. Pendientes de rendimiento medido, CDN CSS, escala y adopción se mantienen en F5 y preproducción.
-F5 CI y pruebas: build y suite crítica verdes; ampliar tasa/expiración, carga, UI/accesibilidad, monitoreo y recuperación operacional; verificar cuotas antes de activar recursos.
+F5 CI y pruebas: en ejecución en professionalization/phase-5-quality, gates y pruebas avanzadas sobre CI estándar público; resultados pendientes.
 F6 Portafolio: README verificable, capturas sintéticas, diagrama, demo previa autorización y revisión de titularidad.
 No merge a master, despliegue ni cambio de configuración sin autorización. Estimación inicial F2–F6: 9–20 jornadas, a revisar tras compilación.
