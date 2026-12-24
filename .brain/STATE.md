@@ -7,4 +7,4 @@ Ver ARQUITECTURA_FASE4.md, EVIDENCIAS_FASE4.md y ADR 0005. Dominio, Excel, limit
 Pendientes: pruebas de carga y optimización medida, sesiones/limitador compartidos según topología (prueba de origen y expiración ahora cubierta por reloj simulado), CSS/iconos/fuentes CDN, accesibilidad y revisión manual, HTTPS, monitoreo, recuperación/retención real autorizada y condiciones de adopción de F3. No lista para producción.
 Siguiente: F5 CI y pruebas ampliadas en rama independiente, con autorización; sin merge a master.
 
-F5 EN EJECUCIÓN: professionalization/phase-5-quality, base 6ced7c288f52db6d26b3e1eac1627dfb99a2e2c3. Calidad y rendimiento sintéticos, ver PLAN_FASE5.md. Pendiente de ejecutar y revisar CI. No despliegue ni configuración facturable.
+F5 EN EJECUCIÓN: professionalization/phase-5-quality, base 6ced7c288f52db6d26b3e1eac1627dfb99a2e2c3. Calidad y rendimiento sintéticos, ver PLAN_FASE5.md. CI run 51659010519: 3/4 jobs success al corte; Windows 2022 continúa en ejecución. Windows 2025: 120 GET, p95 67 ms, máximo 77 ms, 50 marcadores T PASS distintos. Ver EVIDENCIAS_FASE5.md. F5 abierta hasta revisar último job. No despliegue ni configuración facturable.
