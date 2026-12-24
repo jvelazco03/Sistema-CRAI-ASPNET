@@ -256,6 +256,8 @@ try {
     $extendedPassed=$true
     try { . (Join-Path $PSScriptRoot 'Verify-Extended.ps1') }
     catch { Report $stage 'FAIL_OR_BLOCKED'; Report 'EXCEPTION_TYPE' $_.Exception.GetType().Name; $extendedPassed=$false }
+    try { . (Join-Path $PSScriptRoot 'Verify-AuthorizationAndConcurrency.ps1') }
+    catch { Report $stage 'FAIL_OR_BLOCKED'; Report 'EXCEPTION_TYPE' $_.Exception.GetType().Name; $extendedPassed=$false }
     $catalog = Invoke-WebRequest "$base/Libro/Index" -UseBasicParsing -WebSession $session -TimeoutSec 20
     $stage = 'T07_LOGOUT'
     $loggedOut = Invoke-WebRequest "$base/Usuario/Salir" -UseBasicParsing -WebSession $session -Method Post -Body @{__RequestVerificationToken=(Get-Token $catalog.Content)} -TimeoutSec 20
