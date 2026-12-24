@@ -23,3 +23,6 @@ Git es fuente de verdad del código y documentación técnica no sensible. Mante
 
 - [Plan F6](PLAN_FASE6.md): portafolio, capturas y titularidad.
 - [ADR 0007](adr/0007-portfolio-evidence.md): evidencias visuales sintéticas y no despliegue.
+
+- [Cierre F6](EVIDENCIAS_FASE6.md): ejecución, capturas y alcance.
+- [Portafolio](../docs/portfolio/CASO_DE_ESTUDIO.md) y [galería](../docs/portfolio/CAPTURAS.md).

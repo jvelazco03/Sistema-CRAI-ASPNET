@@ -29,3 +29,5 @@
 - 2026-12-24 F5 cierre técnico: segundo intento Windows 2022 job 159687157646, LOCALDB_ATTEMPTS=1 y REGRESSION_PASS. Run 51659010519 success 4/4, código 5ea8e9eb700f949b736dd0fa324b7ec35437d04e; 50 marcadores T PASS distintos por Windows, 120 GET exitosos por Windows. p95 46/67 ms. Documentación posterior sin cambio de código. Master y ramas anteriores intactas. Siguiente F6.
 
 - 2026-12-24 F6 iniciada desde 29bc3676e64c2843f43498b4ee644bf8d106729f; documentación profesional y captura reproducible de datos sintéticos. No modificación de código funcional ni master.
+
+- 2026-12-24 F6 cierre de portafolio: run 51668293298, d661359fa56b9f6763a9f1b9c18078d5601aafbc, 52 T PASS, 4 capturas revisadas con SHA-256 coincidente. README, diagramas, caso de estudio y brain cerrados; sin despliegue ni publicación en LinkedIn.

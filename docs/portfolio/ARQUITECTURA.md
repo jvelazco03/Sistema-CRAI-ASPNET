@@ -19,7 +19,7 @@ La aplicación conserva cuatro proyectos: Gestion de biblotecas vFinal (MVC), Do
 ```mermaid
 erDiagram
     ROL ||--o{ USUARIO : asigna
-    EDITORIAL ||--o{ LIBRO : publica
+    EDITORIAL |o--o{ LIBRO : publica
     USUARIO ||--o{ VENTA_CABECERA : registra
     VENTA_CABECERA ||--o{ VENTA_DETALLE : contiene
     LIBRO ||--o{ VENTA_DETALLE : referencia
@@ -48,13 +48,13 @@ erDiagram
       decimal Total
     }
     VENTA_DETALLE {
-      int IdVenta FK
-      string CodigoLibro FK
+      int IdVenta PK, FK
+      string CodigoLibro PK, FK
       int Cantidad
       decimal PrecioUnitario
     }
 ```
-Representación conceptual de seis tablas, no DDL exhaustivo.
+Representación conceptual de seis tablas, no DDL exhaustivo. La referencia editorial admite NULL en el esquema; el detalle tiene clave primaria compuesta.
 
 ## Flujo de circulación interno
 ```mermaid

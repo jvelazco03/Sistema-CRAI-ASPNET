@@ -4,7 +4,7 @@
 
 Aplicación web para administrar un catálogo bibliográfico, editoriales y operaciones internas de circulación. Esta rama presenta la evolución técnica de un sistema existente: diagnóstico, estabilización, seguridad, refactorización y calidad verificable en laboratorio.
 
-[Arquitectura](docs/portfolio/ARQUITECTURA.md) · [Caso de estudio](docs/portfolio/CASO_DE_ESTUDIO.md) · [Galería](docs/portfolio/CAPTURAS.md) · [Evidencias](.brain/EVIDENCIAS_FASE5.md)
+[Arquitectura](docs/portfolio/ARQUITECTURA.md) · [Caso de estudio](docs/portfolio/CASO_DE_ESTUDIO.md) · [Galería](docs/portfolio/CAPTURAS.md) · [Evidencias](.brain/EVIDENCIAS_FASE6.md)
 
 ## Funcionalidades
 
@@ -13,6 +13,12 @@ Aplicación web para administrar un catálogo bibliográfico, editoriales y oper
 - Importación y exportación XLSX; importación validada y atómica.
 - Bandeja de selección y registro interno de circulación (venta sintética en pruebas); precios calculados en servidor, stock consistente y transacciones SQL. **No integra pasarelas de pago.**
 - Alertas de presentación tipadas, navegación adaptable, correlación de errores y métricas de solicitudes.
+
+## Vista real del sistema
+
+![Catálogo de administrador con libros ficticios](docs/portfolio/screenshots/catalog.jpg)
+
+[Ver acceso, bandeja y versión móvil](docs/portfolio/CAPTURAS.md). Captura de laboratorio: los recursos externos están bloqueados, por ello algunas portadas e iconos están vacíos.
 
 ## Arquitectura y tecnologías
 
@@ -50,6 +56,8 @@ Código verificado en F5: [5ea8e9e](https://github.com/jvelazco03/Sistema-CRAI-A
 
 2.000 libros sintéticos y seis sesiones independientes por entorno; sin cambios de inventario. Respaldo/restauración y migración aislada aprobados; 34 consultas OSV sin coincidencias conocidas en ese alcance. Estas cifras no son un SLA ni certificación de seguridad, rendimiento o accesibilidad para producción.
 
+F6: [ejecución Windows 2025](https://github.com/jvelazco03/Sistema-CRAI-ASPNET/actions/runs/51668293298) aprobada, 52 marcadores T PASS distintos, 120 GET en seis sesiones, p95 44 ms, máximo 48 ms, cuatro capturas verificadas. Se mantienen los resultados F5 multientorno como evidencia histórica; F6 no reejecutó todos los gates independientes.
+
 ## Reproducir localmente (laboratorio desechable)
 
 Requisitos: Windows con Visual Studio/MSBuild, targeting pack .NET Framework 4.8, NuGet, SQL Server LocalDB, IIS Express, Node.js/npm y Microsoft Edge. Permitir restauración de paquetes desde fuentes públicas.
@@ -66,6 +74,6 @@ El arnés crea una instancia LocalDB y cuentas ficticias temporales, restaura de
 
 ## Estado y alcance
 
-Las primeras cinco fases están cerradas en laboratorio. F6 prepara la presentación profesional sin modificar el código validado ni desplegar la aplicación. Quedan requisitos de preproducción: HTTPS, monitoreo persistente, accesibilidad manual, carga sostenida, escala multiworker y recuperación operacional. Ver [brain](.brain/INDEX.md).
+Las primeras cinco fases están cerradas en laboratorio. F6 cerrada en alcance de portafolio: documentación, diagramas, caso de estudio y capturas verificadas, sin modificar código funcional de la aplicación ni desplegarla. Quedan requisitos de preproducción: HTTPS, monitoreo persistente, accesibilidad manual, carga sostenida, escala multiworker y recuperación operacional. Ver [brain](.brain/INDEX.md).
 
 Proyecto académico gestionado en el repositorio de `jvelazco03`; no se declara una licencia de reutilización inexistente ni afiliación oficial con una biblioteca/institución. La titularidad de contribuciones y recursos de terceros debe revisarse antes de distribuir o reutilizar fuera del alcance autorizado.
