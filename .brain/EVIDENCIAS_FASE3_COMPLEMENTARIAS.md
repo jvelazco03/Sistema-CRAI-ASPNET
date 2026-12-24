@@ -135,3 +135,6 @@ Revisión heurística del historial alcanzable de la rama: 18 commits, 0 con los
 2026-12-23T19:13:48.0546313Z CRAI_EVIDENCE T16_HISTORY_COMMITS_WITH_INDICATORS=0
 2026-12-23T19:13:48.0553310Z CRAI_EVIDENCE T16_HISTORY=HEURISTIC_ONLY_REVIEW_REQUIRED
 ```
+
+## Actualización 2026-12-24
+Los bloqueos y el hallazgo aquí registrados fueron revalidados y remediados en las ejecuciones del día siguiente. Ver [EVIDENCIAS_FASE3_REVALIDACION.md](EVIDENCIAS_FASE3_REVALIDACION.md) para estado actual y pruebas reales. No interpretar los pendientes históricos como el resultado final.

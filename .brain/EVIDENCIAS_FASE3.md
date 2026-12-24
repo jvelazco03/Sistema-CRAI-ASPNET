@@ -46,3 +46,6 @@ Ver TEST_MATRIX.md y scripts/phase3/README.md. Reproducir con scripts/phase3/Inv
 
 ## Verificaciones complementarias
 Consultar [EVIDENCIAS_FASE3_COMPLEMENTARIAS.md](EVIDENCIAS_FASE3_COMPLEMENTARIAS.md) para resultados de CRUD, Excel, dependencias, fallo de exportación y bloqueos posteriores. F3 aún no cerrada.
+
+## Revalidación posterior — 2026-12-24
+Se resolvieron bloqueos de LocalDB y se verificaron pruebas técnicas prioritarias en run 51627526080. Ver [EVIDENCIAS_FASE3_REVALIDACION.md](EVIDENCIAS_FASE3_REVALIDACION.md); el relato anterior es histórico y no el estado actual.
