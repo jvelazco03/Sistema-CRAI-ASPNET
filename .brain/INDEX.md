@@ -20,3 +20,6 @@ Git es fuente de verdad del código y documentación técnica no sensible. Mante
 - [ADR 0006](adr/0006-quality-gates.md): criterios de calidad y límites.
 
 - [Evidencias de cierre F5](EVIDENCIAS_FASE5.md): run 51659010519 success 4/4, resolución de bloqueo y métricas.
+
+- [Plan F6](PLAN_FASE6.md): portafolio, capturas y titularidad.
+- [ADR 0007](adr/0007-portfolio-evidence.md): evidencias visuales sintéticas y no despliegue.

@@ -5,3 +5,5 @@ F5 CERRADA TÉCNICAMENTE EN LABORATORIO: rama professionalization/phase-5-qualit
 Master original: 300b64ecf422a545f5172c21af33802fe1b3ef52. No merge, despliegue, pago ni cambio de configuración. Sin cambios de código desde SHA probado, solo documentación.
 Pendientes preproducción: estrés sostenido, sesiones/limitador distribuidos si multiworker, CSS/iconos/fuentes CDN, evaluación manual/accesibilidad, HTTPS, colector/alertas/retención, RPO/RTO y restauración real autorizada. No lista para producción. Marcador duplicado documentado, no bloqueante.
 Siguiente F6: portafolio profesional verificable en rama independiente autorizada; no merge ni despliegue sin autorización.
+
+F6 EN EJECUCIÓN: professionalization/phase-6-portfolio desde 29bc3676e64c2843f43498b4ee644bf8d106729f; README, diagramas, caso de estudio, material LinkedIn y entrevista elaborados; capturas reales pendientes de CI. Sin cambios funcionales ni despliegue.

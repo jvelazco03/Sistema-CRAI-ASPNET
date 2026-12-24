@@ -1,59 +1,71 @@
-# 🏛️ CRAI - Sistema de Gestión Bibliotecaria
+# CRAI | Sistema de Gestión Bibliotecaria
 
-Bienvenido al repositorio del **Centro de Recursos para el Aprendizaje y la Investigación (CRAI)**. 
-Este es un proyecto académico de nivel universitario construido con **ASP.NET MVC (C#)** y **SQL Server**, orientado a la gestión avanzada de acervos bibliográficos, reservas transaccionales y seguridad basada en roles (RBAC).
+**Proyecto académico de software · C# / ASP.NET MVC 5 / SQL Server**
 
----
+Aplicación web para administrar un catálogo bibliográfico, editoriales y operaciones internas de circulación. Esta rama presenta la evolución técnica de un sistema existente: diagnóstico, estabilización, seguridad, refactorización y calidad verificable en laboratorio.
 
-## 🚀 Características Principales
+[Arquitectura](docs/portfolio/ARQUITECTURA.md) · [Caso de estudio](docs/portfolio/CASO_DE_ESTUDIO.md) · [Galería](docs/portfolio/CAPTURAS.md) · [Evidencias](.brain/EVIDENCIAS_FASE5.md)
 
-*   **Arquitectura Limpia**: Desarrollado bajo un patrón de diseño en capas (Capa Visual MVC, Capa Lógica, Capa de Acceso a Datos DAO).
-*   **Seguridad RBAC**: Control de acceso granular. Solo los administradores pueden realizar operaciones destructivas (CRUD de libros), mientras que los estudiantes acceden a la bandeja de reservas.
-*   **Transacciones Seguras**: Implementación de `SqlTransaction` (ACID) para el procesamiento de reservas (checkout) y control de integridad relacional (Evita la eliminación de libros con historial).
-*   **Diseño Premium (Soft UI)**: Interfaz de usuario rediseñada desde cero usando CSS nativo, paleta corporativa (Azul Marino y Oro), micro-interacciones (hover effects), Google Fonts (Inter) y un sistema moderno de grilla de tarjetas.
-*   **Experiencia Reactiva**: Alertas dinámicas implementadas con `SweetAlert2` para notificaciones limpias sin recargas molestas.
+## Funcionalidades
 
----
+- Autenticación con roles Admin y Alumno, autorización por operación y protección CSRF.
+- Catálogo paginado y búsqueda; CRUD de libros; alta, edición y consulta de editoriales.
+- Importación y exportación XLSX; importación validada y atómica.
+- Bandeja de selección y registro interno de circulación (venta sintética en pruebas); precios calculados en servidor, stock consistente y transacciones SQL. **No integra pasarelas de pago.**
+- Alertas de presentación tipadas, navegación adaptable, correlación de errores y métricas de solicitudes.
 
-## 🛠️ Stack Tecnológico
+## Arquitectura y tecnologías
 
-*   **Backend**: C# (ASP.NET MVC 5)
-*   **Base de Datos**: Microsoft SQL Server (ADO.NET Nativo, Stored Procedures)
-*   **Frontend**: Razor (HTML5), Vanilla CSS (Soft UI), Bootstrap 5
-*   **Iconografía**: FontAwesome 6 y Bootstrap Icons
-*   **Alertas**: SweetAlert2
+| Capa | Tecnología / responsabilidad |
+|---|---|
+| Presentación | Razor, Bootstrap 5.2.3, jQuery 3.7.0 |
+| Aplicación | ASP.NET MVC 5.2.9, .NET Framework 4.8, C# |
+| Dominio | Entidades, DTO, reglas de catálogo y carrito |
+| Persistencia | ADO.NET, SQL Server, procedimientos almacenados y transacciones |
+| Excel | ClosedXML 0.105.0 |
+| Calidad | GitHub Actions, MSBuild, PowerShell, Edge headless/Playwright, OSV |
 
----
+```mermaid
+flowchart TB
+    B[Navegador Razor / Bootstrap] --> M[Controladores MVC y filtros]
+    M --> D[Reglas y DTO del dominio]
+    M --> X[ExcelCatalog / LoginThrottle]
+    M --> R[DAO ADO.NET]
+    R --> S[(SQL Server)]
+    M --> F[FlashMessage / Razor]
+```
 
-## ⚙️ Instrucciones de Instalación
+Consultar [arquitectura y modelo relacional](docs/portfolio/ARQUITECTURA.md). No es una implementación de Clean Architecture completa ni un conjunto de microservicios; se trata de un monolito organizado por responsabilidades.
 
-1.  **Clonar el repositorio:**
-    ```bash
-    git clone https://github.com/jvelazco03/Sistema-CRAI-ASPNET.git
-    ```
-2.  **Preparar la Base de Datos:**
-    *   Abre SQL Server Management Studio (SSMS).
-    *   Abre el archivo `Libreria.sql` ubicado en la raíz del proyecto.
-    *   Ejecuta todo el script de golpe (`F5`). Esto creará la base de datos `bdLibreria`, las tablas, las llaves foráneas y todos los Procedimientos Almacenados (Stored Procedures).
-3.  **Configurar la Cadena de Conexión:**
-    *   Abre la Solución en **Visual Studio**.
-    *   Ve al proyecto de Acceso a Datos (`DAO_Implement`).
-    *   Edita la clase `ConexionDAO.cs` y asegúrate de que el `Server` coincida con el nombre de tu instancia local de SQL Server.
-4.  **Ejecución:**
-    *   Compila la solución (`Ctrl + Shift + B`) para restaurar cualquier paquete NuGet.
-    *   Ejecuta el proyecto (`F5`).
+## Evidencia reproducible
 
----
+Código verificado en F5: [5ea8e9e](https://github.com/jvelazco03/Sistema-CRAI-ASPNET/commit/5ea8e9eb700f949b736dd0fa324b7ec35437d04e). [Ejecución CI 51659010519](https://github.com/jvelazco03/Sistema-CRAI-ASPNET/actions/runs/51659010519) — 4/4 trabajos aprobados tras reintento de LocalDB.
 
-## Cuentas de prueba
+| Medición de laboratorio | Windows 2022 | Windows 2025 |
+|---|---:|---:|
+| Marcadores PASS distintos | 50 | 50 |
+| Solicitudes GET exitosas | 120/120 | 120/120 |
+| Latencia p95 | 46 ms | 67 ms |
+| Latencia máxima | 55 ms | 77 ms |
 
-No se distribuyen contraseñas predeterminadas. El entorno aislado crea cuentas ficticias temporalmente. Las cuentas existentes requieren restablecimiento controlado antes de adoptar F3. Consulte scripts/phase3/README.md.
+2.000 libros sintéticos y seis sesiones independientes por entorno; sin cambios de inventario. Respaldo/restauración y migración aislada aprobados; 34 consultas OSV sin coincidencias conocidas en ese alcance. Estas cifras no son un SLA ni certificación de seguridad, rendimiento o accesibilidad para producción.
 
-## 📸 Estética del Proyecto
+## Reproducir localmente (laboratorio desechable)
 
-El sistema ha superado las convenciones básicas de plantillas MVC, implementando:
-- *Tarjetas de Libros interactivas con sombras dinámicas.*
-- *Badges de estado de inventario.*
-- *Tema oscuro de alto contraste y legibilidad profunda.*
+Requisitos: Windows con Visual Studio/MSBuild, targeting pack .NET Framework 4.8, NuGet, SQL Server LocalDB, IIS Express, Node.js/npm y Microsoft Edge. Permitir restauración de paquetes desde fuentes públicas.
 
-> **Nota Académica**: Este proyecto cumple rigurosamente con los estándares de "Desarrollo de Servicios Web 1", demostrando competencia en el manejo de sesiones de usuario, excepciones SQL, persistencia en memoria y separación de responsabilidades.
+```powershell
+git clone --branch professionalization/phase-6-portfolio --single-branch https://github.com/jvelazco03/Sistema-CRAI-ASPNET.git
+cd Sistema-CRAI-ASPNET
+powershell -NoProfile -File scripts/phase3/Invoke-Regression.ps1
+```
+
+El arnés crea una instancia LocalDB y cuentas ficticias temporales, restaura dependencias, compila Release, inicia IIS Express en localhost, ejecuta las pruebas y limpia el entorno. No hay contraseñas predeterminadas. Ejecutar exclusivamente sobre una copia desechable, no en una instalación real.
+
+**Advertencia:** no ejecutar todo `Libreria.sql` en una base existente: contiene inicialización destructiva. La adopción real exige copia aislada, respaldo, revisión de migración y restablecimiento controlado de cuentas. Ver [runbook](.brain/RUNBOOK_FASE3_RECUPERACION.md) y [guía F3](scripts/phase3/README.md).
+
+## Estado y alcance
+
+Las primeras cinco fases están cerradas en laboratorio. F6 prepara la presentación profesional sin modificar el código validado ni desplegar la aplicación. Quedan requisitos de preproducción: HTTPS, monitoreo persistente, accesibilidad manual, carga sostenida, escala multiworker y recuperación operacional. Ver [brain](.brain/INDEX.md).
+
+Proyecto académico gestionado en el repositorio de `jvelazco03`; no se declara una licencia de reutilización inexistente ni afiliación oficial con una biblioteca/institución. La titularidad de contribuciones y recursos de terceros debe revisarse antes de distribuir o reutilizar fuera del alcance autorizado.

@@ -1,0 +1,26 @@
+name: CRAI Phase 6 portfolio capture
+on:
+  push:
+    branches:
+      - professionalization/phase-6-portfolio
+    paths:
+      - '.github/workflows/crai-phase6-portfolio.yml'
+      - 'scripts/phase6/**'
+      - 'scripts/phase3/Verify-Browser.ps1'
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 22
+    env:
+      CRAI_PORTFOLIO_CAPTURE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify regression and capture synthetic screens
+        shell: powershell
+        run: .\scripts\phase3\Invoke-Regression.ps1

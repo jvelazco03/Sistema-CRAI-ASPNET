@@ -14,7 +14,10 @@ try{
   Get-Content $browserLog | Where-Object {$_ -match '^CRAI_EVIDENCE T17_BROWSER_(DESKTOP|MOBILE)=PASS$'} | ForEach-Object {Write-Host $_}
   if($code -ne 0){throw 'Browser verification failed'}
   . (Join-Path $root 'scripts/phase5/Verify-Quality.ps1')
+  if($env:CRAI_PORTFOLIO_CAPTURE -eq '1'){
+    . (Join-Path $root 'scripts/phase6/Verify-Portfolio.ps1')
+  }
 }finally{
   Remove-Item Env:CRAI_PLAYWRIGHT_DIR,Env:CRAI_TEST_BASE,Env:CRAI_TEST_PASSWORD -ErrorAction SilentlyContinue
 }
-Report $stage 'PASS'
+Report 'T17_BROWSER' 'PASS'
