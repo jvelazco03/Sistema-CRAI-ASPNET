@@ -23,3 +23,5 @@
 - 2026-12-24 F5: rama propia base 6ced7c288f52db6d26b3e1eac1627dfb99a2e2c3. Paginación acotada, navegación semántica, correlación de solicitudes, gates y carga sintética; resultados pendientes.
 
 - 2026-12-24 F5: run 51659010519, 3/4 jobs aprobados al corte; métricas Windows 2025 registradas, cierre pendiente de Windows 2022.
+
+- 2026-12-24 F5: Windows 2022 intento 1 bloqueado en LocalDB; restore, build y harness PASS. Reejecución gratuita del job fallido aceptada; revisar job 159687157646. No declarar cierre.
