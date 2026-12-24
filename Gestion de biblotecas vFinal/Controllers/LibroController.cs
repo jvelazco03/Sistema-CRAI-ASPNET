@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Xml;
 using System.Linq;
 using System.Net;
 using System.Web;
@@ -209,7 +210,7 @@ namespace Gestion_de_Biblioteca.Controllers
             return x != null && !string.IsNullOrWhiteSpace(x.CodigoLibro) && x.CodigoLibro.Length <= 7 &&
                 !string.IsNullOrWhiteSpace(x.Titulo) && x.Titulo.Length <= 100 &&
                 !string.IsNullOrWhiteSpace(x.ISBN) && x.ISBN.Length <= 50 &&
-                x.CodigoEditorial > 0 && x.Precio >= 0 && x.Precio <= 99999999.99m && x.Stock >= 0;
+                x.CodigoEditorial > 0 && x.Precio >= 0 && x.Precio <= 99999999.99m && decimal.Round(x.Precio, 2) == x.Precio && x.Stock >= 0;
         }
 
         [HttpPost, CraiAdmin, ValidateAntiForgeryToken]
@@ -225,6 +226,35 @@ namespace Gestion_de_Biblioteca.Controllers
                 {
                     if (archive.Entries.Count > 256 || archive.Entries.Sum(e => e.Length) > 16L * 1024 * 1024)
                         return new HttpStatusCodeResult(400);
+                    var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    long expanded = 0;
+                    var buffer = new byte[8192];
+                    foreach (var entry in archive.Entries)
+                    {
+                        string name = entry.FullName.Replace('\\', '/');
+                        if (name.StartsWith("/") || name.Contains(":") || name.Split('/').Contains("..") ||
+                            !paths.Add(name) || name.StartsWith("xl/externalLinks/", StringComparison.OrdinalIgnoreCase) ||
+                            name.StartsWith("xl/embeddings/", StringComparison.OrdinalIgnoreCase) ||
+                            name.EndsWith("vbaProject.bin", StringComparison.OrdinalIgnoreCase))
+                            return new HttpStatusCodeResult(400);
+                        using (var input = entry.Open())
+                        {
+                            int read; long entryBytes = 0;
+                            while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
+                            {
+                                expanded += read; entryBytes += read;
+                                if (expanded > 16L * 1024 * 1024) return new HttpStatusCodeResult(400);
+                            }
+                            if (entryBytes != entry.Length) return new HttpStatusCodeResult(400);
+                        }
+                        if (name.EndsWith(".rels", StringComparison.OrdinalIgnoreCase))
+                        {
+                            using (var input = entry.Open())
+                            using (var xml = XmlReader.Create(input, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 16L * 1024 * 1024 }))
+                                while (xml.Read()) if (xml.NodeType == XmlNodeType.Element && string.Equals(xml.GetAttribute("TargetMode"), "External", StringComparison.OrdinalIgnoreCase))
+                                    return new HttpStatusCodeResult(400);
+                        }
+                    }
                 }
                 archivoExcel.InputStream.Position = 0;
                 var candidates = new List<Libro>();
@@ -232,7 +262,9 @@ namespace Gestion_de_Biblioteca.Controllers
                 var allowed = new HashSet<int>(_editorial.GetList(new Editorial()).Select(x => x.CodigoEditorial));
                 using (var workbook = new XLWorkbook(archivoExcel.InputStream))
                 {
+                    if (workbook.Worksheets.Count != 1) return new HttpStatusCodeResult(400);
                     var sheet = workbook.Worksheet(1);
+                    if (sheet.LastColumnUsed() == null || sheet.LastColumnUsed().ColumnNumber() != 6) return new HttpStatusCodeResult(400);
                     var headers = new[] { "CodigoLibro", "Titulo", "ISBN", "CodigoEditorial", "Precio", "Stock" };
                     for (int col = 1; col <= headers.Length; col++)
                         if (sheet.Cell(1, col).HasFormula || sheet.Cell(1, col).GetString() != headers[col - 1])
@@ -243,10 +275,14 @@ namespace Gestion_de_Biblioteca.Controllers
                     {
                         for (int col = 1; col <= 6; col++)
                             if (sheet.Cell(row, col).HasFormula) return new HttpStatusCodeResult(400);
-                        int editorial, stock; decimal price;
-                        if (!sheet.Cell(row,4).TryGetValue<int>(out editorial) ||
+                        decimal editorialValue, stockValue, price;
+                        if (!sheet.Cell(row,4).TryGetValue<decimal>(out editorialValue) ||
                             !sheet.Cell(row,5).TryGetValue<decimal>(out price) ||
-                            !sheet.Cell(row,6).TryGetValue<int>(out stock)) return new HttpStatusCodeResult(400);
+                            !sheet.Cell(row,6).TryGetValue<decimal>(out stockValue) ||
+                            editorialValue != decimal.Truncate(editorialValue) || editorialValue <= 0 || editorialValue > int.MaxValue ||
+                            stockValue != decimal.Truncate(stockValue) || stockValue < 0 || stockValue > int.MaxValue)
+                            return new HttpStatusCodeResult(400);
+                        int editorial = (int)editorialValue, stock = (int)stockValue;
                         var item = new Libro { CodigoLibro = sheet.Cell(row,1).GetString().Trim(),
                             Titulo = sheet.Cell(row,2).GetString().Trim(), ISBN = sheet.Cell(row,3).GetString().Trim(),
                             CodigoEditorial = editorial, Precio = price, Stock = stock };
@@ -255,13 +291,8 @@ namespace Gestion_de_Biblioteca.Controllers
                     }
                 }
                 if (candidates.Count == 0) return new HttpStatusCodeResult(400);
-                // Validate the entire file before writes; report each row outcome accurately.
-                int imported = 0, rejected = 0;
-                foreach (var item in candidates)
-                {
-                    if (_libro.Insertar(item) > 0) imported++; else rejected++;
-                }
-                TempData["mensaje"] = $"Importación: {imported} OK, {rejected} rechazados.";
+                int imported = _libro.InsertarLote(candidates);
+                TempData["mensaje"] = $"Importación: {imported} OK, lote confirmado.";
             }
             catch (Exception)
             {

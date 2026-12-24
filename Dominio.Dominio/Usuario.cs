@@ -11,6 +11,7 @@ namespace Dominio.Dominio
         public int IdUsuario { get; set; }
         public string NombreUsuario { get; set; }
         public string Clave { get; set; }
+        public string SecurityStamp { get; set; }
         public int IdRol { get; set; }
         public bool Activo { get; set; }
         public Rol Rol { get; set; }

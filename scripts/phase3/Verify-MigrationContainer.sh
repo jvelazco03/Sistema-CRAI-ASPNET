@@ -69,4 +69,22 @@ END CATCH;
 SQL
 echo 'CRAI_EVIDENCE T02_CONTAINER_MIGRATION=PASS'
 echo 'CRAI_EVIDENCE T10_CONTAINER_EXPORT_SQL=PASS'
+stage=T18_BACKUP_RESTORE
+sqlcmd -d master >"$temp/backup.log" 2>&1 <<'SQL'
+BACKUP DATABASE CRAI_MIGRATION_TEST TO DISK=N'/var/opt/mssql/data/crai-synthetic.bak' WITH COPY_ONLY, CHECKSUM, INIT;
+RESTORE VERIFYONLY FROM DISK=N'/var/opt/mssql/data/crai-synthetic.bak' WITH CHECKSUM;
+RESTORE DATABASE CRAI_RESTORE_TEST FROM DISK=N'/var/opt/mssql/data/crai-synthetic.bak' WITH CHECKSUM,
+ MOVE N'CRAI_MIGRATION_TEST' TO N'/var/opt/mssql/data/CRAI_RESTORE_TEST.mdf',
+ MOVE N'CRAI_MIGRATION_TEST_log' TO N'/var/opt/mssql/data/CRAI_RESTORE_TEST_log.ldf';
+SQL
+sqlcmd -d CRAI_MIGRATION_TEST -Q "UPDATE tb_libro SET Stock=7 WHERE CodigoLibro='MIG0001'" >"$temp/change.log" 2>&1
+sqlcmd -d CRAI_RESTORE_TEST >"$temp/restore.log" 2>&1 <<'SQL'
+DBCC CHECKDB WITH NO_INFOMSGS;
+IF NOT EXISTS (SELECT 1 FROM tb_libro WHERE CodigoLibro='MIG0001' AND Stock=2 AND Precio=10) THROW 51000,'Restored book mismatch',1;
+IF NOT EXISTS (SELECT 1 FROM tb_venta_detalle WHERE CodigoLibro='MIG0001' AND Cantidad=1 AND PrecioUnitario=10) THROW 51000,'Restored sale mismatch',1;
+IF NOT EXISTS (SELECT 1 FROM tb_usuario WHERE NombreUsuario='migration_fixture' AND Clave='RESET_REQUIRED') THROW 51000,'Restored account mismatch',1;
+IF (SELECT COUNT(*) FROM sys.check_constraints WHERE name LIKE 'CK_CRAI_%' AND is_not_trusted=0) <> 5 THROW 51000,'Restored constraints missing',1;
+IF NOT EXISTS (SELECT 1 FROM CRAI_MIGRATION_TEST.dbo.tb_libro WHERE CodigoLibro='MIG0001' AND Stock=7) THROW 51000,'Source changed unexpectedly',1;
+SQL
+echo 'CRAI_EVIDENCE T18_BACKUP_RESTORE=PASS'
 echo 'CRAI_EVIDENCE CONTAINER_RESULT=PASS'

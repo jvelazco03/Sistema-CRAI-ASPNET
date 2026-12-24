@@ -258,6 +258,10 @@ try {
     catch { Report $stage 'FAIL_OR_BLOCKED'; Report 'EXCEPTION_TYPE' $_.Exception.GetType().Name; $extendedPassed=$false }
     try { . (Join-Path $PSScriptRoot 'Verify-AuthorizationAndConcurrency.ps1') }
     catch { Report $stage 'FAIL_OR_BLOCKED'; Report 'EXCEPTION_TYPE' $_.Exception.GetType().Name; $extendedPassed=$false }
+    foreach($check in @('Verify-ExcelHardening.ps1','Verify-Browser.ps1','Verify-AccountHardening.ps1')){
+        try { . (Join-Path $PSScriptRoot $check) }
+        catch { Report $stage 'FAIL_OR_BLOCKED'; Report 'EXCEPTION_TYPE' $_.Exception.GetType().Name; $extendedPassed=$false }
+    }
     $catalog = Invoke-WebRequest "$base/Libro/Index" -UseBasicParsing -WebSession $session -TimeoutSec 20
     $stage = 'T07_LOGOUT'
     $loggedOut = Invoke-WebRequest "$base/Usuario/Salir" -UseBasicParsing -WebSession $session -Method Post -Body @{__RequestVerificationToken=(Get-Token $catalog.Content)} -TimeoutSec 20

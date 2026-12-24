@@ -3,6 +3,7 @@ using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Security.Cryptography;
+using System.Text;
 
 namespace DAO_Implement
 {
@@ -41,6 +42,29 @@ namespace DAO_Implement
             catch (FormatException) { return false; }
         }
 
+        private static string Stamp(string encoded, int roleId, string roleName)
+        {
+            using (var sha = SHA256.Create())
+                return Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes(encoded + "|" + roleId + "|" + roleName)));
+        }
+
+        public bool SessionIsCurrent(int userId, string login, string stamp)
+        {
+            if (string.IsNullOrEmpty(stamp) || string.IsNullOrEmpty(login)) return false;
+            using (var cn = new SqlConnection(ConexionDAO.cn))
+            using (var cmd = new SqlCommand("usp_validarUsuario", cn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add("@NombreUsuario", SqlDbType.VarChar, 50).Value = login;
+                cn.Open();
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (!reader.Read() || Convert.ToInt32(reader["IdUsuario"]) != userId) return false;
+                    return string.Equals(stamp, Stamp(Convert.ToString(reader["Clave"]), Convert.ToInt32(reader["IdRol"]), Convert.ToString(reader["RolNombre"])), StringComparison.Ordinal);
+                }
+            }
+        }
+
         public Usuario ValidarUsuario(string login, string password)
         {
             if (string.IsNullOrWhiteSpace(login) || login.Trim().Length > 50 || string.IsNullOrEmpty(password) || password.Length > 256) return null;
@@ -55,6 +79,7 @@ namespace DAO_Implement
                     if (!reader.Read() || !VerifyPassword(password, Convert.ToString(reader["Clave"]))) return null;
                     return new Usuario { IdUsuario = Convert.ToInt32(reader["IdUsuario"]),
                         NombreUsuario = Convert.ToString(reader["NombreUsuario"]), IdRol = Convert.ToInt32(reader["IdRol"]),
+                        SecurityStamp = Stamp(Convert.ToString(reader["Clave"]), Convert.ToInt32(reader["IdRol"]), Convert.ToString(reader["RolNombre"])),
                         Rol = new Rol { Nombre = Convert.ToString(reader["RolNombre"]) } };
                 }
             }

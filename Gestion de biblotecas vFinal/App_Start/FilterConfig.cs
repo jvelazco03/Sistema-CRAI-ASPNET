@@ -1,6 +1,8 @@
 using System;
 using System.Web;
 using System.Web.Mvc;
+using DAO_Implement;
+using System.Web.Security;
 
 namespace Gestion_de_biblotecas_vFinal
 {
@@ -8,9 +10,20 @@ namespace Gestion_de_biblotecas_vFinal
     {
         protected override bool AuthorizeCore(HttpContextBase context)
         {
-            return base.AuthorizeCore(context) && context.Session != null &&
-                context.Session["IdUsuario"] != null &&
-                string.Equals(Convert.ToString(context.Session["NombreUsuario"]), context.User.Identity.Name, StringComparison.Ordinal);
+            if (!base.AuthorizeCore(context) || context.Session == null ||
+                context.Session["IdUsuario"] == null ||
+                !string.Equals(Convert.ToString(context.Session["NombreUsuario"]), context.User.Identity.Name, StringComparison.Ordinal))
+                return false;
+            const string cacheKey = "CRAI.SessionCurrent";
+            if (context.Items.Contains(cacheKey)) return (bool)context.Items[cacheKey];
+            bool current = false;
+            try {
+                current = new UsuarioDAO().SessionIsCurrent(Convert.ToInt32(context.Session["IdUsuario"]),
+                    context.User.Identity.Name, Convert.ToString(context.Session["SecurityStamp"]));
+            } catch (Exception) { System.Diagnostics.Trace.TraceWarning("CRAI session validation unavailable"); }
+            context.Items[cacheKey] = current;
+            if (!current) { FormsAuthentication.SignOut(); context.Session.Clear(); context.Session.Abandon(); }
+            return current;
         }
     }
     public class CraiAdminAttribute : CraiAuthorizeAttribute

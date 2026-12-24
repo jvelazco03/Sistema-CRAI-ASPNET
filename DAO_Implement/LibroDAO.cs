@@ -42,6 +42,39 @@ namespace DAO_Implement
             }
             return resultado;
         }
+        // One transaction for the complete, previously validated import.
+        public int InsertarLote(IList<Libro> libros)
+        {
+            if (libros == null || libros.Count == 0 || libros.Count > 500) throw new ArgumentException("Lote no válido.");
+            using (var cn = new SqlConnection(ConexionDAO.cn))
+            {
+                cn.Open();
+                using (var tx = cn.BeginTransaction())
+                {
+                    try
+                    {
+                        foreach (var reg in libros)
+                        {
+                            using (var cmd = new SqlCommand("usp_insertarLibro", cn, tx))
+                            {
+                                cmd.CommandType = CommandType.StoredProcedure;
+                                cmd.Parameters.Add("@CodigoLibro", SqlDbType.VarChar, 7).Value = reg.CodigoLibro;
+                                cmd.Parameters.Add("@Titulo", SqlDbType.VarChar, 100).Value = reg.Titulo;
+                                cmd.Parameters.Add("@ISBN", SqlDbType.VarChar, 50).Value = reg.ISBN;
+                                cmd.Parameters.Add("@CodigoEditorial", SqlDbType.Int).Value = reg.CodigoEditorial;
+                                var price = cmd.Parameters.Add("@Precio", SqlDbType.Decimal);
+                                price.Precision = 10; price.Scale = 2; price.Value = reg.Precio;
+                                cmd.Parameters.Add("@Stock", SqlDbType.Int).Value = reg.Stock;
+                                if (cmd.ExecuteNonQuery() != 1) throw new InvalidOperationException("No se insertó un registro.");
+                            }
+                        }
+                        tx.Commit();
+                        return libros.Count;
+                    }
+                    catch { try { tx.Rollback(); } catch (SqlException) { } throw; }
+                }
+            }
+        }
         public int Actualizar(Libro reg)
         {
             int resultado = 0;
