@@ -13,3 +13,5 @@ Git es fuente de verdad del código y documentación técnica no sensible. Mante
 
 - [Arquitectura F4](ARQUITECTURA_FASE4.md): alcance, mapa de capas y criterios de salida.
 - [ADR 0005](adr/0005-refactor-incremental.md): reglas puras, servicios de aplicación y alertas tipadas.
+
+- [Evidencias F4](EVIDENCIAS_FASE4.md): run 51651973197, cuatro jobs, marcadores y alcance.

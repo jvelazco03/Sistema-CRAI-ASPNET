@@ -1,6 +1,8 @@
 # Estado
 Fecha: 2026-12-24 (Lima).
 F1 y F2 completadas en alcance registrado; F3 cerrada técnicamente en laboratorio (bb906557894d036f73c51e435ebed931faa50525, run 51643845198, 4/4 jobs).
-F4 EN EJECUCIÓN: rama professionalization/phase-4-architecture, base c038f910f9704725dc1e0fa13742e29116c7c036. Refactorización incremental; nueva regresión pendiente de evidencia.
-Master original: 300b64ecf422a545f5172c21af33802fe1b3ef52. No merge, despliegue, pagos ni cambio de configuración.
-Ver ARQUITECTURA_FASE4.md y ADR 0005. No certificar producción; mantener pendientes de F3, excepto los que se cierren con evidencia F4.
+F4 CERRADA TÉCNICAMENTE EN ALCANCE INCREMENTAL DE LABORATORIO: rama professionalization/phase-4-architecture, base c038f910f9704725dc1e0fa13742e29116c7c036, código probado 60c767f3ff13015db7a939ef27a8bf8421ed46d6, run 51651973197 success 4/4 jobs, 44 T PASS por Windows.
+Master original: 300b64ecf422a545f5172c21af33802fe1b3ef52. No merge, despliegue, pago ni cambio de configuración.
+Ver ARQUITECTURA_FASE4.md, EVIDENCIAS_FASE4.md y ADR 0005. Dominio, Excel, limitador, alertas tipadas y una lectura redundante refactorizados y regresión verificada. Sin nuevas dependencias ni cambio de esquema.
+Pendientes: pruebas de carga y optimización medida, sesiones/limitador compartidos según topología (prueba de origen y expiración ahora cubierta por reloj simulado), CSS/iconos/fuentes CDN, accesibilidad y revisión manual, HTTPS, monitoreo, recuperación/retención real autorizada y condiciones de adopción de F3. No lista para producción.
+Siguiente: F5 CI y pruebas ampliadas en rama independiente, con autorización; sin merge a master.

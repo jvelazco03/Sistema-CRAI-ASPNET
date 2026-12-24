@@ -17,3 +17,5 @@
 - 2026-12-24 — F3 cierre técnico: límite login, recuperación offline, sellos sesión, importación Excel atómica/estricta, assets de login local; browser Edge y backup/restore SQL. Run 51643845198 bb906557894d036f73c51e435ebed931faa50525 4/4 jobs success y 39 marcadores T PASS por entorno Windows. Evidencias, runbook y ADR 0004 incorporados. Pendientes preproducción explicitados. Master intacta.
 
 - 2026-12-24 F4: rama desde c038f910f9704725dc1e0fa13742e29116c7c036. Refactor incremental, alertas locales y harness T18; CI aún pendiente de registrar.
+
+- 2026-12-24 F4: cierre técnico incremental, código 60c767f3ff13015db7a939ef27a8bf8421ed46d6, run 51651973197 4/4 jobs success. Evidencias F4 y límites registrados; master y F3 intactos.

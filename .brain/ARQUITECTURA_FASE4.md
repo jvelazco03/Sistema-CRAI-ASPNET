@@ -19,6 +19,6 @@ MVC -> FlashMessage -> Razor/Bootstrap (texto codificado)
 - FlashMessage elimina generación de scripts y Html.Raw del layout; alertas Bootstrap en flujo normal, ya no modal emergente. Otros CDN de CSS/iconos/fuentes permanecen. 
 - Mantener .NET Framework 4.8, MVC, SQL y ruta de ejecución reproducible, sin nuevas dependencias.
 ## Criterios de salida
-Regresión completa en Windows 2022/2025, SQL aislado, auditoría de paquetes, harness T18 y evidencia asociada al SHA. Revisión de límites, diagramas y no modificar master/F3. Hasta tener resultados: no declarar cierre.
+Regresión completa en Windows 2022/2025, SQL aislado, auditoría de paquetes, harness T18 y evidencia asociada al SHA. Revisión de límites, diagramas y no modificar master/F3. Resultado: cierre incremental aprobado en laboratorio, run 51651973197 (4/4 jobs), evidencia en EVIDENCIAS_FASE4.md.
 ## Pendientes de diseño/producción
 Compartir limitador y sesiones si se elige escalado horizontal (almacenamiento y TTL atómicos, sin confiar en cabeceras de proxy no verificadas); no contratar infraestructura. Mantener revocación en SQL. Pruebas de carga y consistencia de paginación, optimización basada en medición, eliminar/pinear CSS y fuentes externos según licencia, pruebas físicas y accesibilidad, configuración de HTTPS, monitoreo y restauración real autorizada. No se reemplazan DAOs ni SQL sin necesidad demostrada.
