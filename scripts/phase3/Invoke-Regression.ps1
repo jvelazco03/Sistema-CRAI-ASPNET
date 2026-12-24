@@ -76,15 +76,7 @@ try {
     Report 'MSBUILD' ((Get-Item $msbuild).VersionInfo.FileVersion)
     Report 'NUGET' ((Get-Item $nuget).VersionInfo.FileVersion)
     $sln = Join-Path $root 'Gestion de biblotecas vFinal.sln'
-    $stage = 'T01_RESTORE'
-    Exec-Checked $nuget @('restore',$sln,'-NonInteractive','-Source','https://api.nuget.org/v3/index.json') 'restore.log'
-    Report $stage 'PASS'
-    $stage = 'T01_BUILD'
-    Exec-Checked $msbuild @($sln,'/t:Build','/p:Configuration=Release','/m','/nologo','/v:minimal') 'build.log'
-    $app = Join-Path $root 'Gestion de biblotecas vFinal'
-    if (-not (Test-Path (Join-Path $app 'bin/Gestion de biblotecas vFinal.dll'))) { throw 'Web assembly missing' }
-    Report $stage 'PASS'
-    $stage = 'T02_SCHEMA'
+    $stage = 'T02_LOCALDB_START'
     $localdb = Get-Command SqlLocalDB.exe -ErrorAction SilentlyContinue
     if ($localdb) { $dbExe = $localdb.Source } else {
         $dbExe = Get-ChildItem (Join-Path $env:ProgramFiles 'Microsoft SQL Server') -Filter SqlLocalDB.exe -Recurse -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
@@ -95,9 +87,20 @@ try {
     Exec-Checked $dbExe @('start',$instance) 'localdb-start.log'
     $masterConn = "Data Source=(localdb)\$instance;Initial Catalog=master;Integrated Security=True;Connect Timeout=15"
     $conn = "Data Source=(localdb)\$instance;Initial Catalog=$database;Integrated Security=True;Connect Timeout=15"
+    $stage = 'T01_RESTORE'
+    Exec-Checked $nuget @('restore',$sln,'-NonInteractive','-Source','https://api.nuget.org/v3/index.json') 'restore.log'
+    Report $stage 'PASS'
+    $stage = 'T01_BUILD'
+    Exec-Checked $msbuild @($sln,'/t:Build','/p:Configuration=Release','/m','/nologo','/v:minimal') 'build.log'
+    $app = Join-Path $root 'Gestion de biblotecas vFinal'
+    if (-not (Test-Path (Join-Path $app 'bin/Gestion de biblotecas vFinal.dll'))) { throw 'Web assembly missing' }
+    Report $stage 'PASS'
     $stage = 'T02_LOCALDB_READY'
     $ready = $false
-    for ($attempt=0; $attempt -lt 12; $attempt++) {
+    $deadline=[DateTime]::UtcNow.AddMinutes(6)
+    $attempt=0
+    while ([DateTime]::UtcNow -lt $deadline) {
+        $attempt++
         try {
             $info = (& $dbExe info $instance) -join [Environment]::NewLine
             $pipe = [regex]::Match($info,'(?i)np:\\\\.\\pipe\\[^\r\n]+')
@@ -108,8 +111,14 @@ try {
             }
             if ((Sql-Scalar $masterConn 'SELECT 1') -eq 1) { $ready=$true; break }
         }
-        catch { Start-Sleep -Seconds 2 }
+        catch {
+            if ($_.Exception -is [System.Data.SqlClient.SqlException] -and ($attempt -eq 1 -or ($attempt % 10) -eq 0)) {
+                Report 'LOCALDB_SQL_ERROR_NUMBER' ([string]$_.Exception.Number)
+            }
+            Start-Sleep -Seconds 5
+        }
     }
+    Report 'LOCALDB_ATTEMPTS' ([string]$attempt)
     if (-not $ready) { throw 'Isolated LocalDB readiness check failed' }
     Report $stage 'PASS'
     $stage = 'T02_SCHEMA'
@@ -244,7 +253,10 @@ try {
     Exec-Checked $exe @() 'concurrency.log'
     if ((Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_cabecera") -ne 2 -or (Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_detalle WHERE CodigoLibro='F200002'") -ne 1 -or (Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='F200002'") -ne 0) { throw 'Concurrency invariant failed' }
     Report $stage 'PASS'
-    . (Join-Path $PSScriptRoot 'Verify-Extended.ps1')
+    $extendedPassed=$true
+    try { . (Join-Path $PSScriptRoot 'Verify-Extended.ps1') }
+    catch { Report $stage 'FAIL_OR_BLOCKED'; Report 'EXCEPTION_TYPE' $_.Exception.GetType().Name; $extendedPassed=$false }
+    $catalog = Invoke-WebRequest "$base/Libro/Index" -UseBasicParsing -WebSession $session -TimeoutSec 20
     $stage = 'T07_LOGOUT'
     $loggedOut = Invoke-WebRequest "$base/Usuario/Salir" -UseBasicParsing -WebSession $session -Method Post -Body @{__RequestVerificationToken=(Get-Token $catalog.Content)} -TimeoutSec 20
     if (@($session.Cookies.GetCookies([uri]$base) | Where-Object Name -eq '.ASPXAUTH').Count -ne 0) { throw 'Auth cookie remained' }
@@ -252,6 +264,7 @@ try {
     if ($closed.BaseResponse.ResponseUri.AbsolutePath -notmatch '/Usuario/Login') { throw 'Session remained authorized' }
     Report $stage 'PASS'
     . (Join-Path $PSScriptRoot 'Verify-MigrationAndOutage.ps1')
+    if (-not $extendedPassed) { throw 'Extended checks did not all pass' }
     Report 'RESULT' 'REGRESSION_PASS'
 } catch {
     # Log only stage and exception type, not raw bodies/connection strings.

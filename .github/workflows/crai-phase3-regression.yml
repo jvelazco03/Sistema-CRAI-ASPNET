@@ -15,8 +15,12 @@ permissions:
 jobs:
   regression:
     if: github.event.repository.private == false
-    runs-on: windows-2022
-    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,7 +29,26 @@ jobs:
       - name: Run isolated security regression
         shell: powershell
         run: .\scripts\phase3\Invoke-Regression.ps1
+  dependencies:
+    if: github.event.repository.private == false
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
       - name: Inventory and advisory review (public data only)
-        if: always()
         shell: powershell
         run: .\scripts\phase3\Verify-Dependencies.ps1
+  sql-migration:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify legacy migration on isolated SQL Server Developer
+        run: bash scripts/phase3/Verify-MigrationContainer.sh

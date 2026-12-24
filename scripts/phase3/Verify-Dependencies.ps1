@@ -21,7 +21,14 @@ try{
     for($i=0;$i -lt $queries.Count;$i++){
         $result=$answer.results[$i]
         if($result.next_page_token){throw 'Advisory response requires pagination'}
-        if($result.vulns){$hits++;$ids+=@($result.vulns | ForEach-Object {$_.id})}
+        if($result.vulns){
+            $hits++;$ids+=@($result.vulns | ForEach-Object {$_.id})
+            # Public package coordinates and public advisory IDs only, never raw response bodies.
+            foreach($v in $result.vulns){
+                $q=$queries[$i]
+                Evidence 'T16_PUBLIC_ADVISORY' ("{0}|{1}|{2}|{3}" -f $q.package.ecosystem,$q.package.name,$q.version,$v.id)
+            }
+        }
     }
     Evidence 'T16_OSV_MATCHED_QUERIES' $hits
     Evidence 'T16_OSV_UNIQUE_ADVISORIES' @($ids|Sort-Object -Unique).Count
