@@ -19,4 +19,4 @@ Git es fuente de verdad del código y documentación técnica no sensible. Mante
 - [Plan F5](PLAN_FASE5.md): carga, accesibilidad, observabilidad y CI.
 - [ADR 0006](adr/0006-quality-gates.md): criterios de calidad y límites.
 
-- [Evidencias iniciales F5](EVIDENCIAS_FASE5.md): ejecución y métricas al corte.
+- [Evidencias de cierre F5](EVIDENCIAS_FASE5.md): run 51659010519 success 4/4, resolución de bloqueo y métricas.

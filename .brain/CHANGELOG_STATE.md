@@ -25,3 +25,5 @@
 - 2026-12-24 F5: run 51659010519, 3/4 jobs aprobados al corte; métricas Windows 2025 registradas, cierre pendiente de Windows 2022.
 
 - 2026-12-24 F5: Windows 2022 intento 1 bloqueado en LocalDB; restore, build y harness PASS. Reejecución gratuita del job fallido aceptada; revisar job 159687157646. No declarar cierre.
+
+- 2026-12-24 F5 cierre técnico: segundo intento Windows 2022 job 159687157646, LOCALDB_ATTEMPTS=1 y REGRESSION_PASS. Run 51659010519 success 4/4, código 5ea8e9eb700f949b736dd0fa324b7ec35437d04e; 50 marcadores T PASS distintos por Windows, 120 GET exitosos por Windows. p95 46/67 ms. Documentación posterior sin cambio de código. Master y ramas anteriores intactas. Siguiente F6.

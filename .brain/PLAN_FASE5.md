@@ -13,3 +13,6 @@ Alcance: no producción ni despliegue ni operaciones de pago. GitHub público; r
 Antes de producción: acordar RPO/RTO, responsable y destino cifrado; verificar respaldo con checksum y restaurar en DB aislada; medir recuperación y validar cuentas/stock/ventas; no copiar credenciales/datos reales a Git. Si fallan checks, no desplegar ni fusionar. Referencia: RUNBOOK_FASE3_RECUPERACION.md.
 ## Pendientes
 HTTPS y configuración real, monitoreo con alertas, retención, dispositivos físicos y lectores de pantalla, CSS/font CDN y licencias, pruebas de estrés sostenido y múltiples workers, medición de RPO/RTO sobre datos autorizados. No cambios de configuración de repositorio ni cobertura certificada.
+
+## Resultado de cierre
+Run 51659010519 success 4/4 tras reejecución del entorno Windows 2022. Criterios de laboratorio aprobados en el mismo SHA de código; ver EVIDENCIAS_FASE5.md. Pendientes operacionales se conservan, no equivalen a gate de laboratorio.
