@@ -49,3 +49,6 @@ Consultar [EVIDENCIAS_FASE3_COMPLEMENTARIAS.md](EVIDENCIAS_FASE3_COMPLEMENTARIAS
 
 ## Revalidación posterior — 2026-12-24
 Se resolvieron bloqueos de LocalDB y se verificaron pruebas técnicas prioritarias en run 51627526080. Ver [EVIDENCIAS_FASE3_REVALIDACION.md](EVIDENCIAS_FASE3_REVALIDACION.md); el relato anterior es histórico y no el estado actual.
+
+## Cierre 2026-12-24
+Consultar [EVIDENCIAS_FASE3_CIERRE.md](EVIDENCIAS_FASE3_CIERRE.md) como estado actual.

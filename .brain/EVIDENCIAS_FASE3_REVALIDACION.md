@@ -353,3 +353,6 @@ Commit probado: cf9729a19bb1483ce21a91334a59a212ab42a3bc. Run 51627526080: succe
 2026-12-24T16:47:21.4970395Z CRAI_EVIDENCE T03_MIGRATION_RESET=PASS
 2026-12-24T16:47:21.4979707Z CRAI_EVIDENCE RESULT=REGRESSION_PASS
 ```
+
+## Cierre posterior
+Consultar [EVIDENCIAS_FASE3_CIERRE.md](EVIDENCIAS_FASE3_CIERRE.md): los cuatro pendientes acordados fueron implementados y probados en el run final. Los requisitos de producción conservan sus propias condiciones.

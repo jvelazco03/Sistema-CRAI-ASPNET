@@ -6,3 +6,7 @@ Git es fuente de verdad del código y documentación técnica no sensible. Mante
 
 - [Revalidación F3 2026-12-24](EVIDENCIAS_FASE3_REVALIDACION.md): tres runs, cuatro jobs por ejecución y límites de alcance.
 - [ADR 0003](adr/0003-verificacion-multientorno.md): estrategia de CI aislada y actualización de assets.
+
+- [Cierre técnico F3](EVIDENCIAS_FASE3_CIERRE.md): pruebas de los cuatro pendientes y límites.
+- [Runbook recuperación y respaldo](RUNBOOK_FASE3_RECUPERACION.md): procedimiento administrativo sin producción.
+- [ADR 0004](adr/0004-cierre-seguridad-laboratorio.md): decisiones de seguridad y alcance.
