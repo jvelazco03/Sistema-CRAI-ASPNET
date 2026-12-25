@@ -26,3 +26,7 @@ Git es fuente de verdad del código y documentación técnica no sensible. Mante
 
 - [Cierre F6](EVIDENCIAS_FASE6.md): ejecución, capturas y alcance.
 - [Portafolio](../docs/portfolio/CASO_DE_ESTUDIO.md) y [galería](../docs/portfolio/CAPTURAS.md).
+
+- [Plan F7](PLAN_FASE7.md) y [evidencias](EVIDENCIAS_FASE7.md).
+- [ADR 0008](adr/0008-positioning-private.md): separación pública/privada.
+- [Plantilla estática](../docs/portfolio/site/README.md).

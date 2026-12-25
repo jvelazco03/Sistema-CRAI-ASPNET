@@ -31,3 +31,5 @@
 - 2026-12-24 F6 iniciada desde 29bc3676e64c2843f43498b4ee644bf8d106729f; documentación profesional y captura reproducible de datos sintéticos. No modificación de código funcional ni master.
 
 - 2026-12-24 F6 cierre de portafolio: run 51668293298, d661359fa56b9f6763a9f1b9c18078d5601aafbc, 52 T PASS, 4 capturas revisadas con SHA-256 coincidente. README, diagramas, caso de estudio y brain cerrados; sin despliegue ni publicación en LinkedIn.
+
+- 2026-12-24 F7: rama professionalization/phase-7-positioning desde bd43fb3274d232dd4a2cd7bdca3b0a9b7a65e18c. Plantilla estática y documentación, kit personal privado, CV y video visual preparados. Revisión estática; navegador local ausente. Publicación y validación final pendientes. Master y aplicación sin cambios.

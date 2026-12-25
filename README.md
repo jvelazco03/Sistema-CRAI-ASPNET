@@ -72,6 +72,10 @@ El arnés crea una instancia LocalDB y cuentas ficticias temporales, restaura de
 
 **Advertencia:** no ejecutar todo `Libreria.sql` en una base existente: contiene inicialización destructiva. La adopción real exige copia aislada, respaldo, revisión de migración y restablecimiento controlado de cuentas. Ver [runbook](.brain/RUNBOOK_FASE3_RECUPERACION.md) y [guía F3](scripts/phase3/README.md).
 
+## Presentación profesional (F7)
+
+[Plantilla estática de portafolio](docs/portfolio/site/README.md) · [Posicionamiento y evidencias](.brain/EVIDENCIAS_FASE7.md). Material personal entregado fuera de Git; sin despliegue ni publicación. Revisión visual en navegador pendiente.
+
 ## Estado y alcance
 
 Las primeras cinco fases están cerradas en laboratorio. F6 cerrada en alcance de portafolio: documentación, diagramas, caso de estudio y capturas verificadas, sin modificar código funcional de la aplicación ni desplegarla. Quedan requisitos de preproducción: HTTPS, monitoreo persistente, accesibilidad manual, carga sostenida, escala multiworker y recuperación operacional. Ver [brain](.brain/INDEX.md).

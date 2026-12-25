@@ -6,3 +6,5 @@ F4 Calidad de arquitectura: cierre técnico incremental en professionalization/p
 F5 CI y pruebas: cierre técnico de laboratorio en professionalization/phase-5-quality, run 51659010519 success 4/4; segundo intento Windows 2022 aprobado. Gates, carga, accesibilidad parcial, telemetría mínima y recuperación verificados en alcance. Requisitos de producción permanecen pendientes.
 F6 Portafolio: cierre de alcance en professionalization/phase-6-portfolio, run 51668293298 1/1 job success. Documentación y cuatro capturas reales verificadas; demo pública no autorizada, titularidad pendiente de confirmación.
 No merge a master, despliegue ni cambio de configuración sin autorización. Estimación inicial F2–F6: 9–20 jornadas, a revisar tras compilación.
+
+F7 Posicionamiento profesional: materiales preparados, pendiente revisión navegador y propietario; plantilla estática, kit privado, CV, presentación de capturas y propuesta de siguiente proyecto. No publicación sin autorización.

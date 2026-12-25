@@ -38,3 +38,6 @@ T19_LOAD_HTTP: 120 GET autenticados, 6 sesiones independientes, 2000 libros sint
 
 ## F6 — Windows 2025 (run 51668293298)
 T20_PORTFOLIO: captura real de acceso vacío, catálogo Admin, bandeja sintética y catálogo móvil; cuatro JPEG recuperados, hash y revisión visual PASS. T17_BROWSER agregado correcto. 52 marcadores T PASS distintos; 120 GET, seis clientes, 2.000 libros; p95 44 ms, máximo 48 ms. F5 conserva evidencia multientorno, backup y OSV; no se presupone reejecución de esos otros jobs.
+
+## F7 — pruebas de material
+F7_STATIC_PORTFOLIO: validación de estructura, enlaces locales, imágenes/alt y CSS adaptable. PDF 1 página renderizado e inspeccionado; presentación MP4 ~35 s en 1280×720, cinco cuadros revisados; ZIP válido. Navegador desktop/móvil: PENDIENTE (binario Chromium ausente). No nuevo CI de aplicación.
