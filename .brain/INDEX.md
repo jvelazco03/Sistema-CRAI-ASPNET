@@ -30,3 +30,5 @@ Git es fuente de verdad del código y documentación técnica no sensible. Mante
 - [Plan F7](PLAN_FASE7.md) y [evidencias](EVIDENCIAS_FASE7.md).
 - [ADR 0008](adr/0008-positioning-private.md): separación pública/privada.
 - [Plantilla estática](../docs/portfolio/site/README.md).
+
+- [Validación local](EVIDENCIAS_VALIDACION_LOCAL.md): compilación, regresión y catálogo interactivo documentados a partir de evidencias del propietario (2026-12-27).
