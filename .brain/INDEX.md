@@ -32,3 +32,5 @@ Git es fuente de verdad del código y documentación técnica no sensible. Mante
 - [Plantilla estática](../docs/portfolio/site/README.md).
 
 - [Validación local](EVIDENCIAS_VALIDACION_LOCAL.md): compilación, regresión y catálogo interactivo documentados a partir de evidencias del propietario (2026-12-27).
+
+- [F8 UX y catálogo](PLAN_FASE8.md), [ADR 0009](adr/0009-ux-catalog-dashboard.md) y [evidencias](EVIDENCIAS_FASE8.md).

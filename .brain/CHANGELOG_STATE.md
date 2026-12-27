@@ -35,3 +35,5 @@
 - 2026-12-24 F7: rama professionalization/phase-7-positioning desde bd43fb3274d232dd4a2cd7bdca3b0a9b7a65e18c. Plantilla estática y documentación, kit personal privado, CV y video visual preparados. Revisión estática; navegador local ausente. Publicación y validación final pendientes. Master y aplicación sin cambios.
 
 - 2026-12-27 Validación local: rama professionalization/local-validation desde 920ffe0264b09356d1c624e80e2681719a8bf34e. Evidencia aportada por propietario de compilación, regresión PASS, arranque SQL y catálogo Admin; métricas y límites en EVIDENCIAS_VALIDACION_LOCAL.md. Sin cambio funcional ni nuevo CI solicitado. Pendiente pruebas manuales restantes y limpieza de demo.
+
+- F8: implementación inicial UX en rama independiente desde 72a45faaa0b6df151738d9be2068dbf294298b3f; total de consulta y métricas por página, navegación, login, formularios/bandeja, CSS local; pruebas ampliadas. Sin cambios SQL/dominio ni master. CI pendiente.

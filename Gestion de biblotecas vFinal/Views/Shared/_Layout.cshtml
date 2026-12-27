@@ -1,90 +1,64 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - CRAI - Sistema de Gestión Bibliotecaria</title>
+    <title>@ViewBag.Title - CRAI</title>
     @Styles.Render("~/Content/css")
     @Scripts.Render("~/bundles/modernizr")
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
-    
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <a class="visually-hidden-focusable" href="#main-content">Saltar al contenido</a>
-    <nav aria-label="Navegación principal" class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark shadow-sm">
-        <div class="container">
-            @Html.ActionLink("CRAI - Sistema de Gestión Bibliotecaria", "Index", "Home", new { area = "" }, new { @class = "navbar-brand text-white fw-bold text-wrap", style = "max-width:75%;white-space:normal" })
-            <button type="button" class="navbar-toggler flex-shrink-0" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" title="Alternar navegación" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Alternar navegación">
+    <a class="visually-hidden-focusable skip-link" href="#main-content">Saltar al contenido</a>
+    <nav aria-label="Navegación principal" class="navbar navbar-expand-lg navbar-dark crai-navbar">
+        <div class="container-fluid crai-shell">
+            <a class="navbar-brand crai-brand" href="@Url.Action("Index", User.Identity.IsAuthenticated ? "Libro" : "Home")">
+                <span class="crai-mark" aria-hidden="true">C</span><span><strong>CRAI</strong><small>Gestión bibliotecaria</small></span>
+            </a>
+            <button type="button" class="navbar-toggler flex-shrink-0" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Alternar navegación">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div id="navbarSupportedContent" class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
+            <div id="navbarSupportedContent" class="collapse navbar-collapse">
                 @if (User.Identity.IsAuthenticated)
                 {
-                    <ul class="navbar-nav flex-grow-1">
-                        <li><a class="nav-link" href="@Url.Action("Index", "Libro")"><i class="bi bi-book"></i> Catálogo Bibliográfico</a></li>
-                        <li><a class="nav-link" href="@Url.Action("Index", "Venta")"><i class="bi bi-journal-check"></i> Registro de Circulación</a></li>
-                        @{ 
-                            int badgeCount = Session["Carrito"] != null ? ((System.Collections.IList)Session["Carrito"]).Count : 0; 
+                    var controller = (ViewContext.RouteData.Values["controller"] ?? "").ToString();
+                    var isAdmin = Session["Rol"]?.ToString() == "Admin";
+                    var cart = Session["Carrito"] as System.Collections.IList;
+                    var badgeCount = cart == null ? 0 : cart.Count;
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link @(controller == "Libro" ? "active" : "")" aria-current="@(controller == "Libro" ? "location" : null)" href="@Url.Action("Index", "Libro")">Catálogo</a></li>
+                        @if (isAdmin)
+                        {
+                            <li class="nav-item"><a class="nav-link @(controller == "Editorial" ? "active" : "")" aria-current="@(controller == "Editorial" ? "location" : null)" href="@Url.Action("Index", "Editorial")">Editoriales</a></li>
                         }
-                        <li>
-                            <a class="nav-link" href="@Url.Action("VerCarrito", "Venta")">
-                                <i class="bi bi-bookmark-check"></i> Bandeja 
-                                <span class="badge rounded-pill ms-1" style="background-color: #DAA520; color: #1a252f;">@badgeCount</span>
-                            </a>
-                        </li>
+                        <li class="nav-item"><a class="nav-link @(controller == "Venta" ? "active" : "")" aria-current="@(controller == "Venta" ? "location" : null)" href="@Url.Action("VerCarrito", "Venta")">Bandeja <span class="crai-count">@badgeCount</span></a></li>
                     </ul>
-                    <ul class="navbar-nav">
-                        <li class="nav-item">
-                            <span class="navbar-text me-3 text-white">
-                                <i class="bi bi-person-circle"></i> Bienvenido, @Session["NombreUsuario"] (@Session["Rol"])
-                            </span>
-                        </li>
-                        <li class="nav-item">
-                            @using (Html.BeginForm("Salir", "Usuario", FormMethod.Post)) {
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-outline-light btn-sm mt-1">
-                                <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
-                            </button>
-                            }
-                        </li>
-                    </ul>
+                    <div class="crai-account">
+                        <span class="navbar-text crai-user"><strong>@Session["NombreUsuario"]</strong><small>@Session["Rol"]</small></span>
+                        @using (Html.BeginForm("Salir", "Usuario", FormMethod.Post, new { @class = "m-0" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-light btn-sm">Cerrar Sesión</button>
+                        }
+                    </div>
                 }
                 else
                 {
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item">
-                            <a class="btn btn-primary btn-sm mt-1" href="@Url.Action("Login", "Usuario")">
-                                <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
-                            </a>
-                        </li>
-                    </ul>
+                    <a class="btn btn-primary ms-auto" href="@Url.Action("Login", "Usuario")">Iniciar sesión</a>
                 }
             </div>
         </div>
     </nav>
-    <div class="container body-content">
+    <div class="container-fluid crai-shell body-content">
         @{ var flash = TempData["AlertMessage"] as Gestion_de_Biblioteca.Models.FlashMessage; }
         @if (flash != null)
         {
             <div class="alert @flash.CssClass mt-3" role="alert"><strong>@flash.Title:</strong> @flash.Text</div>
         }
         <main id="main-content" tabindex="-1">@RenderBody()</main>
-        <hr />
-        <footer>
-            <p>&copy; @DateTime.Now.Year - CRAI - Sistema de Gestión Bibliotecaria</p>
-        </footer>
+        <footer class="crai-footer">&copy; @DateTime.Now.Year CRAI · Sistema de Gestión Bibliotecaria</footer>
     </div>
-
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
     @RenderSection("scripts", required: false)
-
 </body>
 </html>

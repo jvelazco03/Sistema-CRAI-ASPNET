@@ -32,7 +32,10 @@
             </dl>
 
             <div class="text-end mt-3">
-                @Html.ActionLink("Editar", "Editar", new { id = Model.CodigoLibro }, new { @class = "btn btn-warning" })
+                @if (Session["Rol"]?.ToString() == "Admin")
+                {
+                    @Html.ActionLink("Editar", "Editar", new { id = Model.CodigoLibro }, new { @class = "btn btn-warning" })
+                }
                 @Html.ActionLink("Regresar", "Index", null, new { @class = "btn btn-secondary ms-2" })
             </div>
         </div>

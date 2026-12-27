@@ -11,7 +11,7 @@ try{
   $browserLog=Join-Path $logDir 'browser.log'
   & $node (Join-Path $PSScriptRoot 'Verify-Browser.cjs') *> $browserLog
   $code=$LASTEXITCODE
-  Get-Content $browserLog | Where-Object {$_ -match '^CRAI_EVIDENCE T17_BROWSER_(DESKTOP|MOBILE)=PASS$'} | ForEach-Object {Write-Host $_}
+  Get-Content $browserLog | Where-Object {$_ -match '^CRAI_EVIDENCE (T17_BROWSER|T21_CATALOG)_(DESKTOP|MOBILE)=PASS$'} | ForEach-Object {Write-Host $_}
   if($code -ne 0){throw 'Browser verification failed'}
   . (Join-Path $root 'scripts/phase5/Verify-Quality.ps1')
   if($env:CRAI_PORTFOLIO_CAPTURE -eq '1'){

@@ -39,6 +39,7 @@ namespace Gestion_de_Biblioteca.Controllers
             {
                 Libros = librosDTO,
                 PaginaActual = page,
+                TotalRegistros = totalRegistros,
                 TotalPaginas = (int)Math.Ceiling((double)totalRegistros / pageSize),
                 SearchString = searchString
             };

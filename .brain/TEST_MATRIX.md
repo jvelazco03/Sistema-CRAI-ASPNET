@@ -44,3 +44,6 @@ F7_STATIC_PORTFOLIO: validación de estructura, enlaces locales, imágenes/alt y
 
 ## Validación local — 2026-12-27
 SHA 920ffe0264b09356d1c624e80e2681719a8bf34e: compilación correcta (0 errores/advertencias, 3.62 s); RESULT=REGRESSION_PASS visible, Excel atómico/estricto, navegador desktop/móvil, carga, seguridad de sesiones, fallo SQL y migración visibles PASS. Carga: 2.000 libros, 120 solicitudes, 6 clientes, p95 54 ms, máximo 82 ms, total 849 ms. Demo: arranque, 6 tablas/11 procedimientos y catálogo Admin visual PASS. Login/catalogo manual constatado; operaciones manuales de CRUD, Excel, circulación, inventario y salida pendientes; no se contabilizan casos no visibles. Jobs independientes de dependencias y backup/restore no reejecutados localmente; ver evidencia histórica F5. Fuente: capturas/salida del propietario, no run CI; ver EVIDENCIAS_VALIDACION_LOCAL.md.
+
+## F8 — criterios nuevos (pendientes de ejecución Windows)
+T21_CATALOG_DESKTOP/MOBILE: indicadores coherentes, filtro sin coincidencias, visibilidad por rol, CSS de origen local; admin 320px sin desbordamiento. T17 y T19 conservan pruebas previas y comprueban total 2000/5 fichas. Sintaxis JS y contratos estáticos PASS; no afirmar regresión nueva hasta resultado CI.

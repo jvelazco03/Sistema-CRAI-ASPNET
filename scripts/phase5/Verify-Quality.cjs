@@ -66,6 +66,8 @@ const search=(page)=>url('/Libro/Index?searchString=CRAI%20Quality&page='+page);
   assert.equal(await page.locator('[aria-current=page]').innerText(),'200');
   assert.ok(await page.locator('.pagination a').count()<=9);
   assert.equal(await page.locator('.book-card').count(),5);
+  assert.equal(await page.locator('#metric-results').innerText(),'2000');
+  assert.equal(await page.locator('#metric-page').innerText(),'5');
   assert.equal(await page.getByRole('link',{name:/Ver detalle de CRAI Quality/}).count(),5);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   mark('PAGINATION');

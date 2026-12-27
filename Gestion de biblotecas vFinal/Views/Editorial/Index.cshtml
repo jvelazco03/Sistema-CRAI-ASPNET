@@ -9,7 +9,10 @@
 
     <div class="row mb-3">
         <div class="col-md-12 d-grid d-md-flex justify-content-md-end">
-            <a href="@Url.Action("Create")" class="btn btn-success">➕ Crear Nueva Editorial</a>
+            @if (Session["Rol"]?.ToString() == "Admin")
+            {
+                <a href="@Url.Action("Create")" class="btn btn-primary">+ Nueva editorial</a>
+            }
         </div>
     </div>
 
@@ -32,8 +35,11 @@
                         <td>@Html.DisplayFor(modelItem => item.Pais)</td>
                         <td>
                             <div class="btn-group" role="group">
-                                @Html.ActionLink("Editar", "Edit", new { id = item.CodigoEditorial }, new { @class = "btn btn-sm btn-warning" })
-                                @Html.ActionLink("Detalles", "Details", new { id = item.CodigoEditorial }, new { @class = "btn btn-sm btn-info text-white" })
+                                @if (Session["Rol"]?.ToString() == "Admin")
+                                {
+                                    @Html.ActionLink("Editar", "Edit", new { id = item.CodigoEditorial }, new { @class = "btn btn-sm btn-outline-secondary" })
+                                }
+                                @Html.ActionLink("Detalles", "Details", new { id = item.CodigoEditorial }, new { @class = "btn btn-sm btn-outline-primary" })
 
                             </div>
                         </td>

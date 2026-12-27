@@ -1,0 +1,27 @@
+name: CRAI Phase 8 UX regression
+on:
+  push:
+    branches:
+      - professionalization/phase-8-ux
+    paths:
+      - '.github/workflows/crai-phase8-ux.yml'
+      - 'Gestion de biblotecas vFinal/**'
+      - 'scripts/phase3/**'
+      - 'scripts/phase5/**'
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 22
+    env:
+      CRAI_PORTFOLIO_CAPTURE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify regression and synthetic visual capture
+        shell: powershell
+        run: .\scripts\phase3\Invoke-Regression.ps1
