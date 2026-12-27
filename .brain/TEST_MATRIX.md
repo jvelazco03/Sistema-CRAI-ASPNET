@@ -41,3 +41,6 @@ T20_PORTFOLIO: captura real de acceso vacío, catálogo Admin, bandeja sintétic
 
 ## F7 — pruebas de material
 F7_STATIC_PORTFOLIO: validación de estructura, enlaces locales, imágenes/alt y CSS adaptable. PDF 1 página renderizado e inspeccionado; presentación MP4 ~35 s en 1280×720, cinco cuadros revisados; ZIP válido. Navegador desktop/móvil: PENDIENTE (binario Chromium ausente). No nuevo CI de aplicación.
+
+## Validación local — 2026-12-27
+SHA 920ffe0264b09356d1c624e80e2681719a8bf34e: compilación correcta (0 errores/advertencias, 3.62 s); RESULT=REGRESSION_PASS visible, Excel atómico/estricto, navegador desktop/móvil, carga, seguridad de sesiones, fallo SQL y migración visibles PASS. Carga: 2.000 libros, 120 solicitudes, 6 clientes, p95 54 ms, máximo 82 ms, total 849 ms. Demo: arranque, 6 tablas/11 procedimientos y catálogo Admin visual PASS. Login/catalogo manual constatado; operaciones manuales de CRUD, Excel, circulación, inventario y salida pendientes; no se contabilizan casos no visibles. Jobs independientes de dependencias y backup/restore no reejecutados localmente; ver evidencia histórica F5. Fuente: capturas/salida del propietario, no run CI; ver EVIDENCIAS_VALIDACION_LOCAL.md.
