@@ -1,5 +1,5 @@
 # ADR 0009 — Panel de catálogo incremental
-Estado: aceptado para laboratorio F8, pendiente validación completa.
+Estado: aceptado para laboratorio F8, validado en Windows 2025 (run 52179556351, 54 T PASS).
 ## Contexto
 La base validada pagina cinco títulos por consulta. Ya calcula totalRegistros mediante ContarLibros. Venta/Index redirige al carrito, por lo que un dashboard histórico exigiría nuevos contratos y políticas de acceso.
 ## Decisión

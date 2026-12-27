@@ -37,3 +37,4 @@
 - 2026-12-27 Validación local: rama professionalization/local-validation desde 920ffe0264b09356d1c624e80e2681719a8bf34e. Evidencia aportada por propietario de compilación, regresión PASS, arranque SQL y catálogo Admin; métricas y límites en EVIDENCIAS_VALIDACION_LOCAL.md. Sin cambio funcional ni nuevo CI solicitado. Pendiente pruebas manuales restantes y limpieza de demo.
 
 - F8: implementación inicial UX en rama independiente desde 72a45faaa0b6df151738d9be2068dbf294298b3f; total de consulta y métricas por página, navegación, login, formularios/bandeja, CSS local; pruebas ampliadas. Sin cambios SQL/dominio ni master. CI pendiente.
+- F8 cierre técnico: 3c6fcb0dbfb5eada72848c9d5652a5ae6a4d8546, run 52179556351 1/1 success, 54 T PASS y cuatro capturas verificadas. Validación local manual F8 pendiente. Sin master, deploy ni pago.
