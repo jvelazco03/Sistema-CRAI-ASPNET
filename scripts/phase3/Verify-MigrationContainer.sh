@@ -84,6 +84,11 @@ SET NUMERIC_ROUNDABORT OFF;
 UPDATE tb_venta_cabecera SET OperacionId='11111111-1111-1111-1111-111111111111',OperacionHuella=CONVERT(binary(32),0x01);
 SQL
 echo 'CRAI_EVIDENCE T23_CONTAINER_OPERATIONAL=PASS'
+stage=T24_AUTH_CONTAINER
+sqlcmd -d CRAI_MIGRATION_TEST < scripts/phase9/Upgrade-Authentication.sql >"$temp/auth.log" 2>&1
+sqlcmd -d CRAI_MIGRATION_TEST < scripts/phase9/Upgrade-Authentication.sql >>"$temp/auth.log" 2>&1
+sqlcmd -d CRAI_MIGRATION_TEST -Q "IF (SELECT COUNT(*) FROM sys.tables WHERE name IN ('CraiAuthBucket','CraiLoginGrant'))<>2 THROW 51000,'Authentication schema absent',1;" >"$temp/auth-check.log" 2>&1
+echo 'CRAI_EVIDENCE T24_AUTH_CONTAINER=PASS'
 stage=T18_BACKUP_RESTORE
 sqlcmd -d master >"$temp/backup.log" 2>&1 <<'SQL'
 BACKUP DATABASE CRAI_MIGRATION_TEST TO DISK=N'/var/opt/mssql/data/crai-synthetic.bak' WITH COPY_ONLY, CHECKSUM, INIT;
@@ -100,6 +105,7 @@ IF NOT EXISTS (SELECT 1 FROM tb_venta_detalle WHERE CodigoLibro='MIG0001' AND Ca
 IF NOT EXISTS (SELECT 1 FROM tb_usuario WHERE NombreUsuario='migration_fixture' AND Clave='RESET_REQUIRED') THROW 51000,'Restored account mismatch',1;
 IF (SELECT COUNT(*) FROM sys.check_constraints WHERE name LIKE 'CK_CRAI_%' AND is_not_trusted=0) <> 6 THROW 51000,'Restored constraints missing',1;
 IF NOT EXISTS(SELECT 1 FROM tb_venta_cabecera WHERE OperacionId='11111111-1111-1111-1111-111111111111' AND OperacionHuella=CONVERT(binary(32),0x01)) THROW 51000,'Restored operation missing',1;
+IF (SELECT COUNT(*) FROM sys.tables WHERE name IN ('CraiAuthBucket','CraiLoginGrant'))<>2 THROW 51000,'Restored auth schema absent',1;
 IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='UX_CRAI_Operacion' AND is_unique=1 AND has_filter=1) THROW 51000,'Restored operation index missing',1;
 IF NOT EXISTS (SELECT 1 FROM CRAI_MIGRATION_TEST.dbo.tb_libro WHERE CodigoLibro='MIG0001' AND Stock=7) THROW 51000,'Source changed unexpectedly',1;
 SQL

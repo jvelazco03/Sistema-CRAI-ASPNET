@@ -21,3 +21,5 @@ F9A EN VALIDACIÓN: implementación incremental de idempotencia; CI pendiente. R
 F9A: migración y restauración, dependencias aprobadas en run 52329693682; regresión Windows pendiente de conclusión. Ver EVIDENCIAS_FASE9.md.
 
 F9A: segunda ejecución Windows 64 pruebas PASS, pero T23_PROCESS_REPLAY bloqueado; tercera ejecución 52330401553 en curso (dos jobs aprobados, Windows pendiente). F9A no cerrada.
+
+F9A concluida en laboratorio: run 52330401553, 69 pruebas T PASS, 3/3 jobs. F9B/C: transición de ID, limitador compartido y arnés dos IIS en validación.

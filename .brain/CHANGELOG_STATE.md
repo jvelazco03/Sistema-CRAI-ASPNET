@@ -46,3 +46,5 @@
 - 2026-12-28: corrección opciones de índice filtrado; SQL Server 2022 y dependencia OSV aprobados. Evidencia de regresión Windows aún pendiente.
 
 - 2026-12-28: segundo run registra 64 PASS y bloqueo T23_PROCESS_REPLAY. Se sustituye supervisión Start-Process por arnés de procesos gestionado; tercera ejecución en curso.
+
+- F9A: 69 T PASS y 3/3 jobs. F9B/C: transición de sesión mediante grant SQL efímero, ticket vinculado al SID, limitador SQL y arnés IIS doble. Pendiente CI.

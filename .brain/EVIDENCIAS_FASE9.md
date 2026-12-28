@@ -9,3 +9,5 @@ Base F8: 9b9dd0bc6656dd835b8971b2b7ccd9f2a319ebbf. Implementación y revisión: 
 - Rotación SessionID y autenticación/sesión/throttle distribuidos: pendientes F9B/F9C. No se equipara concurrencia SQL con despliegue multiworker.
 
 - [Tercera ejecución 52330401553](https://github.com/jvelazco03/Sistema-CRAI-ASPNET/actions/runs/52330401553), SHA 24a5a7b67a18d181a410e4412de2bcc831c7f2fa. Ajuste del arnés de procesos, no del código funcional. Dependencias y backup/migración SUCCESS; regresión Windows en curso al registrar esta nota. No cerrar F9A hasta verificar T23 y RESULT.
+
+- Cierre F9A: run 52330401553 SUCCESS 3/3, Windows job 161847697510, 69 marcadores T PASS distintos, T23_PROCESS_RACE / PROCESS_REPLAY / PAYLOAD_CONFLICT / OWNER_SCOPE / STALE_REVISION PASS, RESULT=REGRESSION_PASS. F9B/C en ejecución.

@@ -1,6 +1,7 @@
 namespace Gestion_de_Biblioteca.Models
 {
     // Presentation data, not markup or executable JavaScript.
+    [System.Serializable]
     public sealed class FlashMessage
     {
         public string Text { get; private set; }

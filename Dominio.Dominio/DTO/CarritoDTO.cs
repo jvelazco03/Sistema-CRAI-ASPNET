@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace Dominio.Dominio.DTO
 {
+    [Serializable]
     public class CarritoDTO
     {
         public string CodigoLibro { get; set; }

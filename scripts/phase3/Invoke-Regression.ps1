@@ -159,6 +159,12 @@ try {
     Sql-Exec $conn $operational
     if ((Sql-Scalar $conn "SELECT COUNT(*) FROM sys.indexes WHERE name='UX_CRAI_Operacion' AND is_unique=1 AND has_filter=1") -ne 1) { throw 'Missing operation index' }
     Report $stage 'PASS'
+    $stage = 'T24_AUTH_SCHEMA'
+    $authUpgrade=Get-Content (Join-Path $root 'scripts/phase9/Upgrade-Authentication.sql') -Raw
+    Sql-Exec $conn $authUpgrade
+    Sql-Exec $conn $authUpgrade
+    if((Sql-Scalar $conn "SELECT COUNT(*) FROM sys.tables WHERE name IN ('CraiAuthBucket','CraiLoginGrant')") -ne 2){throw 'Auth schema missing'}
+    Report $stage 'PASS'
     $stage = 'FIXTURES'
     $pwd = [guid]::NewGuid().ToString('N')
     function New-PasswordHash([string]$value) {
@@ -287,6 +293,7 @@ try {
     try { . (Join-Path $PSScriptRoot 'Verify-AuthorizationAndConcurrency.ps1') }
     catch { Report $stage 'FAIL_OR_BLOCKED'; Report 'EXCEPTION_TYPE' $_.Exception.GetType().Name; $extendedPassed=$false }
     foreach($check in @('Verify-ExcelHardening.ps1','Verify-Browser.ps1','Verify-AccountHardening.ps1')){
+        if($check -eq 'Verify-AccountHardening.ps1'){Sql-Exec $conn 'DELETE FROM dbo.CraiAuthBucket'}
         try { . (Join-Path $PSScriptRoot $check) }
         catch { Report $stage 'FAIL_OR_BLOCKED'; Report 'EXCEPTION_TYPE' $_.Exception.GetType().Name; $extendedPassed=$false }
     }
@@ -299,8 +306,11 @@ try {
     Report $stage 'PASS'
     . (Join-Path $PSScriptRoot 'Verify-MigrationAndOutage.ps1')
     if (-not $extendedPassed) { throw 'Extended checks did not all pass' }
+    # Fresh synthetic abuse window; never reset counters in the application.
+    Sql-Exec $conn 'DELETE FROM dbo.CraiAuthBucket'
     . (Join-Path $PSScriptRoot '../phase8/Verify-Abuse.ps1')
     . (Join-Path $PSScriptRoot '../phase9/Verify-Operational.ps1')
+    . (Join-Path $PSScriptRoot '../phase9/Verify-DistributedAuth.ps1')
     Report 'RESULT' 'REGRESSION_PASS'
 } catch {
     # Log only stage and exception type, not raw bodies/connection strings.

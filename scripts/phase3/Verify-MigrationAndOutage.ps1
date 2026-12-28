@@ -46,6 +46,8 @@ Sql-Exec $migrationConn $ops
 Sql-Exec $migrationConn $ops
 if((Sql-Scalar $migrationConn "SELECT COUNT(*) FROM tb_venta_cabecera WHERE OperacionId IS NULL AND OperacionHuella IS NULL") -ne 1){throw 'Legacy reservation was changed'}
 Report $stage 'PASS'
+Sql-Exec $migrationConn $authUpgrade
+Sql-Exec $migrationConn $authUpgrade
 $stage='T03_MIGRATION_RESET'
 $node.SetAttribute('connectionString',$migrationConn);$outageSettings.Save($config)
 try{

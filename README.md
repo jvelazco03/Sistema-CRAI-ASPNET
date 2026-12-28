@@ -85,3 +85,5 @@ Proyecto académico gestionado en el repositorio de `jvelazco03`; no se declara 
 
 ### Rama experimental F9: migración operacional
 Para probar F9, usar `scripts/phase3/Invoke-Regression.ps1` (aplica la migración automáticamente en LocalDB desechable). En bases existentes, `scripts/phase9/Upgrade-Operational.sql` es un requisito adicional tras F3 y debe ensayarse previamente con una copia y restauración comprobada. El arnés histórico F2 no es la vía de ejecución de F9. No se ha autorizado despliegue.
+
+F9B requiere también `scripts/phase9/Upgrade-Authentication.sql` tras la migración F9A. La prueba multiworker usa ASP.NET State Service y una machineKey efímera exclusivamente en laboratorio. No es configuración de producción: requiere almacenamiento seguro, TLS, claves gestionadas y topología aprobada.

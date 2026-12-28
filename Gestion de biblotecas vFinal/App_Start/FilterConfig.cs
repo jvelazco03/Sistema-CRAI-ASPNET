@@ -14,6 +14,9 @@ namespace Gestion_de_biblotecas_vFinal
                 context.Session["IdUsuario"] == null ||
                 !string.Equals(Convert.ToString(context.Session["NombreUsuario"]), context.User.Identity.Name, StringComparison.Ordinal))
                 return false;
+            var identity = context.User.Identity as FormsIdentity;
+            if (identity == null || !string.Equals(identity.Ticket.UserData, context.Session.SessionID, StringComparison.Ordinal))
+                return false;
             const string cacheKey = "CRAI.SessionCurrent";
             if (context.Items.Contains(cacheKey)) return (bool)context.Items[cacheKey];
             bool current = false;

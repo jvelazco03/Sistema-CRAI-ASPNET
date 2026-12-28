@@ -40,3 +40,5 @@ Git es fuente de verdad del código y documentación técnica no sensible. Mante
 - [Plan F9](PLAN_FASE9.md) y [ADR 0010](adr/0010-operational-idempotency.md): idempotencia y requisitos operativos.
 
 - [Evidencias F9A](EVIDENCIAS_FASE9.md): ejecución y límites.
+
+- [ADR 0011](adr/0011-shared-auth-session.md): rotación y estado compartido F9B/C.
