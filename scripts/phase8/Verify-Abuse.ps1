@@ -80,9 +80,10 @@ Report $stage 'PASS'
 
 $stage='T22_RETRY_CHECKOUT'
 $checkoutToken=Get-Token $abuseCartA.Content
+$checkoutOp=Get-Operation $abuseCartA.Content
 $handler=[Net.Http.HttpClientHandler]::new();$handler.CookieContainer=$abuseA.Cookies;$handler.AllowAutoRedirect=$false
 $client=[Net.Http.HttpClient]::new($handler);$client.Timeout=[TimeSpan]::FromSeconds(40)
-$encoded='__RequestVerificationToken='+[uri]::EscapeDataString($checkoutToken)
+$encoded='__RequestVerificationToken='+[uri]::EscapeDataString($checkoutToken)+'&operacionId='+$checkoutOp
 $ct1=[Net.Http.StringContent]::new($encoded,[Text.Encoding]::UTF8,'application/x-www-form-urlencoded')
 $ct2=[Net.Http.StringContent]::new($encoded,[Text.Encoding]::UTF8,'application/x-www-form-urlencoded')
 try{
@@ -91,7 +92,7 @@ try{
     $reply1=$task1.GetAwaiter().GetResult();$reply2=$task2.GetAwaiter().GetResult()
     try{if([int]$reply1.StatusCode -ne 302 -or [int]$reply2.StatusCode -ne 302){throw 'Retry response unexpected'}}finally{$reply1.Dispose();$reply2.Dispose()}
 }finally{$ct1.Dispose();$ct2.Dispose();$client.Dispose()}
-$null=Post-Abuse $abuseA 'Venta/ProcesarVenta' @{} $checkoutToken
+$null=Post-Abuse $abuseA 'Venta/ProcesarVenta' @{operacionId=$checkoutOp} $checkoutToken
 if((Sql-Scalar $conn 'SELECT COUNT(*) FROM tb_venta_cabecera') -ne ($abuseBefore+1) -or
    (Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_detalle d INNER JOIN tb_venta_cabecera c ON c.IdVenta=d.IdVenta WHERE d.CodigoLibro='ABU0001' AND d.Cantidad=8 AND d.PrecioUnitario=11 AND c.IdUsuario=$abuseAId AND c.Total=88") -ne 1 -or
    (Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='ABU0001'") -ne 0){throw 'Duplicate checkout or stock invariant failed'}
@@ -100,7 +101,7 @@ Report $stage 'PASS'
 
 $stage='T22_OWNER_BINDING'
 $abuseCartB=Get-AbusePage $abuseB
-$null=Post-Abuse $abuseB 'Venta/ProcesarVenta' @{IdUsuario=$abuseAId;totalVenta='1';precio='1'} (Get-Token $abuseCartB.Content)
+$null=Post-Abuse $abuseB 'Venta/ProcesarVenta' @{operacionId=(Get-Operation $abuseCartB.Content);IdUsuario=$abuseAId;totalVenta='1';precio='1'} (Get-Token $abuseCartB.Content)
 if((Sql-Scalar $conn 'SELECT COUNT(*) FROM tb_venta_cabecera') -ne ($abuseBefore+2) -or
    (Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_detalle d INNER JOIN tb_venta_cabecera c ON c.IdVenta=d.IdVenta WHERE d.CodigoLibro='ABU0002' AND d.Cantidad=1 AND d.PrecioUnitario=13 AND c.IdUsuario=$abuseBId AND c.Total=13") -ne 1 -or
    (Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='ABU0002'") -ne 3){throw 'Sale owner or authoritative price failed'}
@@ -111,14 +112,15 @@ $abuseCatA=Get-AbusePage $abuseA 'Libro/Index'
 $abuseCartA=Post-Abuse $abuseA 'Venta/AgregarCarrito' @{codigo='ABU0003';cantidad='2'} (Get-Token $abuseCatA.Content)
 Sql-Exec $conn "UPDATE tb_libro SET Stock=1 WHERE CodigoLibro='ABU0003'"
 $failToken=Get-Token $abuseCartA.Content
+$failOp=Get-Operation $abuseCartA.Content
 for($i=0;$i -lt 2;$i++){
-    $retry=Post-Abuse $abuseA 'Venta/ProcesarVenta' @{} $failToken
+    $retry=Post-Abuse $abuseA 'Venta/ProcesarVenta' @{operacionId=$failOp} $failToken
     if($retry.BaseResponse.ResponseUri.AbsolutePath -notmatch '/Venta/VerCarrito' -or $retry.Content -notmatch 'ABU0003'){throw 'Failure did not retain own basket'}
 }
 if((Sql-Scalar $conn 'SELECT COUNT(*) FROM tb_venta_cabecera') -ne ($abuseBefore+2) -or (Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='ABU0003'") -ne 1){throw 'Failed retry mutated data'}
 Sql-Exec $conn "UPDATE tb_libro SET Stock=2 WHERE CodigoLibro='ABU0003'"
-$null=Post-Abuse $abuseA 'Venta/ProcesarVenta' @{} $failToken
-$null=Post-Abuse $abuseA 'Venta/ProcesarVenta' @{} $failToken
+$null=Post-Abuse $abuseA 'Venta/ProcesarVenta' @{operacionId=$failOp} $failToken
+$null=Post-Abuse $abuseA 'Venta/ProcesarVenta' @{operacionId=$failOp} $failToken
 if((Sql-Scalar $conn 'SELECT COUNT(*) FROM tb_venta_cabecera') -ne ($abuseBefore+3) -or (Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_detalle d INNER JOIN tb_venta_cabecera c ON c.IdVenta=d.IdVenta WHERE d.CodigoLibro='ABU0003' AND d.Cantidad=2 AND d.PrecioUnitario=17 AND c.IdUsuario=$abuseAId AND c.Total=34") -ne 1 -or (Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='ABU0003'") -ne 0){throw 'Retry recovery invariant failed'}
 Report $stage 'PASS'
 

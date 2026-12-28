@@ -29,6 +29,11 @@ namespace Gestion_de_biblotecas_vFinal.Controllers
                 modeloVenta.LineasCarrito = (List<CarritoDTO>)Session["Carrito"];
             }
 
+            if (modeloVenta.LineasCarrito.Any())
+            {
+                if (!(Session["OperacionReserva"] is Guid)) Session["OperacionReserva"] = Guid.NewGuid();
+                modeloVenta.OperacionId = (Guid)Session["OperacionReserva"];
+            }
             return View(modeloVenta);
         }
 
@@ -52,6 +57,7 @@ namespace Gestion_de_biblotecas_vFinal.Controllers
             if (result == CartAddResult.NotFound) return HttpNotFound();
             if (result != CartAddResult.Added) return new HttpStatusCodeResult(400);
             Session["Carrito"] = carrito;
+            Session["OperacionReserva"] = Guid.NewGuid();
             return RedirectToAction("VerCarrito");
         }
 
@@ -76,6 +82,7 @@ namespace Gestion_de_biblotecas_vFinal.Controllers
                 {
                     carrito.Remove(item);
                     Session["Carrito"] = carrito;
+                    Session["OperacionReserva"] = Guid.NewGuid();
                     TempData["AlertMessage"] = FlashMessage.Info("Material retirado de la bandeja");
                 }
             }
@@ -90,36 +97,32 @@ namespace Gestion_de_biblotecas_vFinal.Controllers
         /// <returns>Redirección asertiva basada en el Commit o Rollback SQL</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ProcesarVenta()
+        public ActionResult ProcesarVenta(Guid? operacionId)
         {
             try
             {
-                // Validación del Carrito
-                if (Session["Carrito"] == null)
-                {
-                    TempData["AlertMessage"] = FlashMessage.Error("El carrito se encuentra vacío.");
-                    return RedirectToAction("VerCarrito");
-                }
-
-                // Generar instancia de DTOs del Carrito
-                List<CarritoDTO> listaCarrito = (List<CarritoDTO>)Session["Carrito"];
-                
-                // Extraer IdUsuario de la sesión validada
-                if (Session["IdUsuario"] == null)
-                {
-                    TempData["AlertMessage"] = FlashMessage.Error("La sesión ha expirado o no se pudo validar tu usuario.");
-                    return RedirectToAction("Login", "Usuario");
-                }
-
+                if (!ModelState.IsValid || !operacionId.HasValue || operacionId.Value == Guid.Empty)
+                    return new HttpStatusCodeResult(400);
+                if (Session["IdUsuario"] == null) return RedirectToAction("Login", "Usuario");
                 int idUsuario = Convert.ToInt32(Session["IdUsuario"]);
-
-                // The transaction resolves authoritative prices from SQL.
-                bool exito = new VentaDAO().RegistrarVenta(listaCarrito, idUsuario);
+                var dao = new VentaDAO();
+                var current = Session["OperacionReserva"] as Guid?;
+                var listaCarrito = Session["Carrito"] as List<CarritoDTO>;
+                // Replaying a committed revision must never consume a newer cart.
+                if (current != operacionId)
+                {
+                    if (!dao.ExisteOperacion(idUsuario, operacionId.Value)) return new HttpStatusCodeResult(409);
+                    TempData["AlertMessage"] = FlashMessage.Success("La reserva ya fue registrada.");
+                    return RedirectToAction("Index", "Libro");
+                }
+                if (listaCarrito == null || listaCarrito.Count == 0) return new HttpStatusCodeResult(409);
+                bool exito = dao.RegistrarVenta(listaCarrito, idUsuario, operacionId.Value);
 
                 if (exito)
                 {
                     // Fase final manual: Vaciamos el Carrito global
                     Session["Carrito"] = null;
+                    Session.Remove("OperacionReserva");
 
                     // Alerta nativa de éxito y ruta al Catálogo
                     TempData["AlertMessage"] = FlashMessage.Success("¡Venta registrada con éxito!");

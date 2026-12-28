@@ -58,8 +58,8 @@ $h1=[Net.Http.HttpClientHandler]::new();$h1.CookieContainer=$race1.Cookies;$h1.A
 $h2=[Net.Http.HttpClientHandler]::new();$h2.CookieContainer=$race2.Cookies;$h2.AllowAutoRedirect=$false
 $c1=[Net.Http.HttpClient]::new($h1);$c2=[Net.Http.HttpClient]::new($h2)
 $c1.Timeout=[TimeSpan]::FromSeconds(30);$c2.Timeout=[TimeSpan]::FromSeconds(30)
-$b1=[Net.Http.StringContent]::new('__RequestVerificationToken='+[uri]::EscapeDataString((Get-Token $cart1.Content)),[Text.Encoding]::UTF8,'application/x-www-form-urlencoded')
-$b2=[Net.Http.StringContent]::new('__RequestVerificationToken='+[uri]::EscapeDataString((Get-Token $cart2.Content)),[Text.Encoding]::UTF8,'application/x-www-form-urlencoded')
+$b1=[Net.Http.StringContent]::new('__RequestVerificationToken='+[uri]::EscapeDataString((Get-Token $cart1.Content))+'&operacionId='+(Get-Operation $cart1.Content),[Text.Encoding]::UTF8,'application/x-www-form-urlencoded')
+$b2=[Net.Http.StringContent]::new('__RequestVerificationToken='+[uri]::EscapeDataString((Get-Token $cart2.Content))+'&operacionId='+(Get-Operation $cart2.Content),[Text.Encoding]::UTF8,'application/x-www-form-urlencoded')
 try {
     $t1=$c1.PostAsync("$base/Venta/ProcesarVenta",$b1)
     $t2=$c2.PostAsync("$base/Venta/ProcesarVenta",$b2)

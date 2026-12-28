@@ -40,6 +40,12 @@ $rejected=$false
 try{Sql-Exec $migrationConn "UPDATE tb_libro SET Stock=-1 WHERE CodigoLibro='MIG0001'"}catch [System.Data.SqlClient.SqlException]{if($_.Exception.Number -ne 547){throw};$rejected=$true}
 if(-not $rejected){throw 'Migrated constraint not enforced'}
 Report $stage 'PASS'
+$stage='T23_MIGRATION'
+$ops=Get-Content (Join-Path $root 'scripts/phase9/Upgrade-Operational.sql') -Raw
+Sql-Exec $migrationConn $ops
+Sql-Exec $migrationConn $ops
+if((Sql-Scalar $migrationConn "SELECT COUNT(*) FROM tb_venta_cabecera WHERE OperacionId IS NULL AND OperacionHuella IS NULL") -ne 1){throw 'Legacy reservation was changed'}
+Report $stage 'PASS'
 $stage='T03_MIGRATION_RESET'
 $node.SetAttribute('connectionString',$migrationConn);$outageSettings.Save($config)
 try{

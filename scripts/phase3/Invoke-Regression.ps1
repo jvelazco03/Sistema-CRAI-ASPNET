@@ -60,6 +60,11 @@ function Get-Token([string]$html) {
     if (-not $match.Success) { throw 'Login token not found' }
     return [System.Net.WebUtility]::HtmlDecode($match.Groups[1].Value)
 }
+function Get-Operation([string]$html) {
+    $match = [regex]::Match($html,'(?is)<input\b(?=[^>]*\bname="operacionId")(?=[^>]*\bvalue="([^"]+)")[^>]*>')
+    if (-not $match.Success) { throw 'Operation token not found' }
+    return ([guid]$match.Groups[1].Value).ToString()
+}
 try {
     if ($env:OS -ne 'Windows_NT') { throw 'Windows is required' }
     Report 'OS' ([System.Environment]::OSVersion.Version.ToString())
@@ -148,6 +153,12 @@ try {
     Report 'PROCEDURES' ([string]$procedures)
     Report 'SQL_VERSION' ([string](Sql-Scalar $conn "SELECT CONVERT(varchar(30),SERVERPROPERTY('ProductVersion'))"))
     Report $stage 'PASS'
+    $stage = 'T23_SCHEMA'
+    $operational = Get-Content (Join-Path $root 'scripts/phase9/Upgrade-Operational.sql') -Raw
+    Sql-Exec $conn $operational
+    Sql-Exec $conn $operational
+    if ((Sql-Scalar $conn "SELECT COUNT(*) FROM sys.indexes WHERE name='UX_CRAI_Operacion' AND is_unique=1 AND has_filter=1") -ne 1) { throw 'Missing operation index' }
+    Report $stage 'PASS'
     $stage = 'FIXTURES'
     $pwd = [guid]::NewGuid().ToString('N')
     function New-PasswordHash([string]$value) {
@@ -206,7 +217,7 @@ try {
     # No payment gateway, money movement, external API or real purchase is involved.
     $cart = Invoke-WebRequest "$base/Venta/AgregarCarrito" -UseBasicParsing -WebSession $session -Method Post -Body @{ codigo='F200001'; titulo='CRAI F2 Fixture'; precio='1'; cantidad='1'; __RequestVerificationToken=(Get-Token $catalog.Content) } -TimeoutSec 20
     if ($cart.StatusCode -ne 200 -or $cart.Content -notmatch 'CRAI F2 Fixture') { throw 'Fixture not in cart' }
-    $order = Invoke-WebRequest "$base/Venta/ProcesarVenta" -UseBasicParsing -WebSession $session -Method Post -Body @{ __RequestVerificationToken=(Get-Token $cart.Content) } -TimeoutSec 30
+    $order = Invoke-WebRequest "$base/Venta/ProcesarVenta" -UseBasicParsing -WebSession $session -Method Post -Body @{ __RequestVerificationToken=(Get-Token $cart.Content); operacionId=(Get-Operation $cart.Content) } -TimeoutSec 30
     if ($order.StatusCode -ne 200) { throw 'Synthetic sale response unexpected' }
     $stage = 'T18_FLASH_RENDER'
     if ($order.Content -notmatch 'Venta registrada con' -or $order.Content -notmatch 'alert alert-success' -or $order.Content -match 'sweetalert2|Swal\.fire') { throw 'Expected encoded local flash message' }
@@ -243,7 +254,7 @@ try {
     $cartA = Invoke-WebRequest "$base/Venta/AgregarCarrito" -UseBasicParsing -WebSession $session -Method Post -Body @{codigo='F200001';cantidad='1';__RequestVerificationToken=(Get-Token $catalog.Content)} -TimeoutSec 20
     $cartB = Invoke-WebRequest "$base/Venta/AgregarCarrito" -UseBasicParsing -WebSession $session -Method Post -Body @{codigo='F200002';cantidad='1';__RequestVerificationToken=(Get-Token $cartA.Content)} -TimeoutSec 20
     Sql-Exec $conn "UPDATE tb_libro SET Stock=0 WHERE CodigoLibro='F200002'"
-    $failedSale = Invoke-WebRequest "$base/Venta/ProcesarVenta" -UseBasicParsing -WebSession $session -Method Post -Body @{__RequestVerificationToken=(Get-Token $cartB.Content)} -TimeoutSec 30
+    $failedSale = Invoke-WebRequest "$base/Venta/ProcesarVenta" -UseBasicParsing -WebSession $session -Method Post -Body @{__RequestVerificationToken=(Get-Token $cartB.Content);operacionId=(Get-Operation $cartB.Content)} -TimeoutSec 30
     if ((Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_cabecera") -ne 1 -or (Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_detalle") -ne 1 -or (Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='F200001'") -ne 3) { throw 'Rollback check failed' }
     Report $stage 'PASS'
     $catalog = Invoke-WebRequest "$base/Libro/Index" -UseBasicParsing -WebSession $session -TimeoutSec 20
@@ -289,6 +300,7 @@ try {
     . (Join-Path $PSScriptRoot 'Verify-MigrationAndOutage.ps1')
     if (-not $extendedPassed) { throw 'Extended checks did not all pass' }
     . (Join-Path $PSScriptRoot '../phase8/Verify-Abuse.ps1')
+    . (Join-Path $PSScriptRoot '../phase9/Verify-Operational.ps1')
     Report 'RESULT' 'REGRESSION_PASS'
 } catch {
     # Log only stage and exception type, not raw bodies/connection strings.

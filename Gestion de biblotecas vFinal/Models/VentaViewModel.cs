@@ -8,6 +8,8 @@ namespace Gestion_de_Biblioteca.Models
 {
     public class VentaViewModel
     {
+        public Guid OperacionId { get; set; }
+
         // Lista de items agregados al carrito
         public List<CarritoDTO> LineasCarrito { get; set; }
         

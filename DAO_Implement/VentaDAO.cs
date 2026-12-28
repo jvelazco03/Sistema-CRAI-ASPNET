@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Globalization;
 
 namespace DAO_Implement
 {
@@ -17,12 +20,37 @@ namespace DAO_Implement
 
         public bool RegistrarVenta(List<CarritoDTO> lineasCarrito, int idUsuario)
         {
+            return RegistrarVenta(lineasCarrito, idUsuario, Guid.NewGuid());
+        }
+
+        public bool ExisteOperacion(int idUsuario, Guid operacionId)
+        {
+            using (var cn = new SqlConnection(ConexionDAO.cn))
+            using (var cmd = new SqlCommand("SELECT 1 FROM dbo.tb_venta_cabecera WHERE IdUsuario=@user AND OperacionId=@op", cn))
+            {
+                cmd.Parameters.Add("@user", SqlDbType.Int).Value = idUsuario;
+                cmd.Parameters.Add("@op", SqlDbType.UniqueIdentifier).Value = operacionId;
+                cn.Open();
+                return cmd.ExecuteScalar() != null;
+            }
+        }
+
+        public bool RegistrarVenta(List<CarritoDTO> lineasCarrito, int idUsuario, Guid operacionId)
+        {
+            if (operacionId == Guid.Empty) return false;
             if (idUsuario <= 0 || lineasCarrito == null || lineasCarrito.Count == 0 ||
                 lineasCarrito.Any(i => i == null || !Dominio.Dominio.CartRules.ValidRequest(i.CodigoLibro, i.Cantidad))) return false;
             var lines = lineasCarrito.GroupBy(x => x.CodigoLibro, StringComparer.OrdinalIgnoreCase)
                 .Select(g => new { Codigo = g.Key, Cantidad = g.Sum(x => (long)x.Cantidad) })
                 .OrderBy(x => x.Codigo, StringComparer.OrdinalIgnoreCase).ToList();
             if (lines.Any(x => x.Cantidad > Dominio.Dominio.CartRules.MaxQuantity)) return false;
+            byte[] hash;
+            using (var sha = SHA256.Create())
+            {
+                var canonical = string.Concat(lines.Select(x => x.Codigo.Length.ToString(CultureInfo.InvariantCulture) + ":" +
+                    x.Codigo.ToUpperInvariant() + ":" + x.Cantidad.ToString(CultureInfo.InvariantCulture) + ";"));
+                hash = sha.ComputeHash(Encoding.UTF8.GetBytes(canonical));
+            }
             using (var cn = new SqlConnection(ConexionDAO.cn))
             {
                 cn.Open();
@@ -30,6 +58,24 @@ namespace DAO_Implement
                 {
                     try
                     {
+                        // Serialize retries across processes using the transaction-owned SQL lock.
+                        using (var lockCmd = new SqlCommand("DECLARE @r int; EXEC @r=sys.sp_getapplock @Resource=@key,@LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=15000; SELECT @r;", cn, tx))
+                        {
+                            lockCmd.Parameters.Add("@key", SqlDbType.NVarChar, 255).Value =
+                                "CRAI:reserve:" + idUsuario.ToString(CultureInfo.InvariantCulture) + ":" + operacionId.ToString("N");
+                            if (Convert.ToInt32(lockCmd.ExecuteScalar()) < 0) { tx.Rollback(); return false; }
+                        }
+                        using (var prior = new SqlCommand("SELECT OperacionHuella FROM dbo.tb_venta_cabecera WHERE IdUsuario=@user AND OperacionId=@op", cn, tx))
+                        {
+                            prior.Parameters.Add("@user", SqlDbType.Int).Value = idUsuario;
+                            prior.Parameters.Add("@op", SqlDbType.UniqueIdentifier).Value = operacionId;
+                            var existing = prior.ExecuteScalar() as byte[];
+                            if (existing != null)
+                            {
+                                if (!existing.SequenceEqual(hash)) { tx.Rollback(); return false; }
+                                tx.Commit(); return true;
+                            }
+                        }
                         var details = new List<CarritoDTO>();
                         decimal total = 0;
                         foreach (var line in lines)
@@ -47,9 +93,11 @@ namespace DAO_Implement
                         }
                         if (total > 99999999.99m) { tx.Rollback(); return false; }
                         int sale;
-                        using (var cmd = new SqlCommand("INSERT INTO tb_venta_cabecera (Fecha,IdUsuario,Total) VALUES (GETDATE(),@user,@total); SELECT SCOPE_IDENTITY();", cn, tx))
+                        using (var cmd = new SqlCommand("INSERT INTO tb_venta_cabecera (Fecha,IdUsuario,Total,OperacionId,OperacionHuella) VALUES (GETDATE(),@user,@total,@op,@hash); SELECT SCOPE_IDENTITY();", cn, tx))
                         {
                             cmd.Parameters.Add("@user", SqlDbType.Int).Value=idUsuario;
+                            cmd.Parameters.Add("@op", SqlDbType.UniqueIdentifier).Value=operacionId;
+                            cmd.Parameters.Add("@hash", SqlDbType.Binary, 32).Value=hash;
                             var amount=cmd.Parameters.Add("@total",SqlDbType.Decimal); amount.Precision=10; amount.Scale=2; amount.Value=total;
                             sale=Convert.ToInt32(cmd.ExecuteScalar());
                         }

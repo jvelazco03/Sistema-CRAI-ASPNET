@@ -40,3 +40,5 @@
 - F8 cierre técnico: 3c6fcb0dbfb5eada72848c9d5652a5ae6a4d8546, run 52179556351 1/1 success, 54 T PASS y cuatro capturas verificadas. Validación local manual F8 pendiente. Sin master, deploy ni pago.
 
 - 2026-12-28 Revisión F8: rama professionalization/phase-8-abuse-review desde d483004dfeaf8d82aa651279478f8aad55cf175f; diff UX revisado, arnés T22 ampliado sin cambio funcional. Run 52318148009 1/1 success, 62 T PASS, 9 nuevos T22; master sin cambios. Ver EVIDENCIAS_REVISION_FASE8.md.
+
+- 2026-12-28: F9A, migración aditiva, clave persistente, pruebas T23 y workflow de regresión/dependencias/restauración. Pendiente evidencia de ejecución.

@@ -84,6 +84,7 @@ else
             @using (Html.BeginForm("ProcesarVenta", "Venta", FormMethod.Post))
             {
                 @Html.AntiForgeryToken()
+                <input type="hidden" name="operacionId" value="@Model.OperacionId" />
                 <button type="submit" class="btn btn-success btn-lg shadow-sm">
                     <i class="bi bi-check-circle me-2"></i>Procesar Reserva
                 </button>

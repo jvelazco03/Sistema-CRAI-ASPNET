@@ -69,6 +69,14 @@ END CATCH;
 SQL
 echo 'CRAI_EVIDENCE T02_CONTAINER_MIGRATION=PASS'
 echo 'CRAI_EVIDENCE T10_CONTAINER_EXPORT_SQL=PASS'
+stage=T23_CONTAINER_OPERATIONAL
+sqlcmd -d CRAI_MIGRATION_TEST < scripts/phase9/Upgrade-Operational.sql >"$temp/operational.log" 2>&1
+sqlcmd -d CRAI_MIGRATION_TEST < scripts/phase9/Upgrade-Operational.sql >>"$temp/operational.log" 2>&1
+sqlcmd -d CRAI_MIGRATION_TEST >"$temp/operation-check.log" 2>&1 <<'SQL'
+IF (SELECT COUNT(*) FROM tb_venta_cabecera WHERE OperacionId IS NULL AND OperacionHuella IS NULL) <> 1 THROW 51000,'Legacy operation altered',1;
+UPDATE tb_venta_cabecera SET OperacionId='11111111-1111-1111-1111-111111111111',OperacionHuella=CONVERT(binary(32),0x01);
+SQL
+echo 'CRAI_EVIDENCE T23_CONTAINER_OPERATIONAL=PASS'
 stage=T18_BACKUP_RESTORE
 sqlcmd -d master >"$temp/backup.log" 2>&1 <<'SQL'
 BACKUP DATABASE CRAI_MIGRATION_TEST TO DISK=N'/var/opt/mssql/data/crai-synthetic.bak' WITH COPY_ONLY, CHECKSUM, INIT;
@@ -83,7 +91,9 @@ DBCC CHECKDB WITH NO_INFOMSGS;
 IF NOT EXISTS (SELECT 1 FROM tb_libro WHERE CodigoLibro='MIG0001' AND Stock=2 AND Precio=10) THROW 51000,'Restored book mismatch',1;
 IF NOT EXISTS (SELECT 1 FROM tb_venta_detalle WHERE CodigoLibro='MIG0001' AND Cantidad=1 AND PrecioUnitario=10) THROW 51000,'Restored sale mismatch',1;
 IF NOT EXISTS (SELECT 1 FROM tb_usuario WHERE NombreUsuario='migration_fixture' AND Clave='RESET_REQUIRED') THROW 51000,'Restored account mismatch',1;
-IF (SELECT COUNT(*) FROM sys.check_constraints WHERE name LIKE 'CK_CRAI_%' AND is_not_trusted=0) <> 5 THROW 51000,'Restored constraints missing',1;
+IF (SELECT COUNT(*) FROM sys.check_constraints WHERE name LIKE 'CK_CRAI_%' AND is_not_trusted=0) <> 6 THROW 51000,'Restored constraints missing',1;
+IF NOT EXISTS(SELECT 1 FROM tb_venta_cabecera WHERE OperacionId='11111111-1111-1111-1111-111111111111' AND OperacionHuella=CONVERT(binary(32),0x01)) THROW 51000,'Restored operation missing',1;
+IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='UX_CRAI_Operacion' AND is_unique=1 AND has_filter=1) THROW 51000,'Restored operation index missing',1;
 IF NOT EXISTS (SELECT 1 FROM CRAI_MIGRATION_TEST.dbo.tb_libro WHERE CodigoLibro='MIG0001' AND Stock=7) THROW 51000,'Source changed unexpectedly',1;
 SQL
 echo 'CRAI_EVIDENCE T18_BACKUP_RESTORE=PASS'

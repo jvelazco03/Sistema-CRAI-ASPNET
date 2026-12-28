@@ -1,0 +1,4 @@
+# ADR 0010 — Idempotencia de reserva
+Decisión: GUID por revisión de carrito, asociado a usuario autenticado, huella SHA-256 de códigos y cantidades normalizados. SQL serializa por usuario y GUID; índice único filtrado y cabecera/detalle/stock en una transacción. Un reintento previo confirmado no consume una bandeja nueva. Una revisión desconocida se rechaza.
+Alternativas descartadas: token solo en sesión o memoria de proceso; no protegen frente a pérdida de respuesta o concurrencia entre procesos.
+Consecuencias: requiere migración aditiva antes del binario modificado; registros históricos conservan NULL. La huella no acredita precio presentado; precios autoritativos se resuelven en SQL. El carrito y autenticación siguen dependientes de sesión; esta decisión no habilita despliegue multiworker.
