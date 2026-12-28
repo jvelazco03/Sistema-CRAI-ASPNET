@@ -52,3 +52,5 @@
 - 2026-12-28: F9 cierre laboratorio; run 52348673212 75 T PASS, run 52349064104 76 T PASS, 3/3 jobs cada uno. Grant de un solo uso probado en último SHA; rotación, sesión compartida y limitador de cuenta aprobado. No despliegue.
 
 - 2026-12-28: F10A iniciada desde F9, simulación de caída/reinicio, carga sostenida, límite de origen, replay de logout y gate de configuración, pendiente ejecución.
+
+- F10A: 3 jobs aprobados de run 52402958696, pendiente regresión completa Windows.
