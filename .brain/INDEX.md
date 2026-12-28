@@ -42,3 +42,5 @@ Git es fuente de verdad del código y documentación técnica no sensible. Mante
 - [Evidencias F9A](EVIDENCIAS_FASE9.md): ejecución y límites.
 
 - [ADR 0011](adr/0011-shared-auth-session.md): rotación y estado compartido F9B/C.
+
+- [Cierre técnico F9](EVIDENCIAS_FASE9_CIERRE.md): ejecución final, 76 T PASS, dos IIS y límites.

@@ -23,3 +23,5 @@ F9A: migración y restauración, dependencias aprobadas en run 52329693682; regr
 F9A: segunda ejecución Windows 64 pruebas PASS, pero T23_PROCESS_REPLAY bloqueado; tercera ejecución 52330401553 en curso (dos jobs aprobados, Windows pendiente). F9A no cerrada.
 
 F9A concluida en laboratorio: run 52330401553, 69 pruebas T PASS, 3/3 jobs. F9B/C: transición de ID, limitador compartido y arnés dos IIS en validación.
+
+F9 CERRADA TÉCNICAMENTE EN LABORATORIO: código probado 18385621ddeb2640a7c544873a6c956b2c5d2a54, run 52349064104 3/3 SUCCESS, 76 T PASS distintos; dos IIS Express, grant único, SID rotado, límite de cuenta SQL compartido, T23 idempotencia, migración y restauración, gate OSV. Ver EVIDENCIAS_FASE9_CIERRE.md. No producción: validación local F9, HTTPS, failover real y estrés sostenido pendientes; no merge/despliegue/pago.

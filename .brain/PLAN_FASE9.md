@@ -5,3 +5,6 @@ Base: revisión F8, rama independiente. No merge ni despliegue.
 3. F9B pendiente: rotación real de SessionID al autenticar; diseño de transición de sesión de un solo uso, test de cookie anterior no autorizada y CSRF nuevo. No confundir Session.Clear/Abandon con rotación verificada.
 4. F9C pendiente: dos instancias IIS independientes, almacén de sesión y limitación de intentos compartidos, claves protegidas, failover y pruebas de cookie/roles cruzados. Dos procesos DAO no acreditan un clúster web. 
 Cierre condicionado a evidencias CI y validación local. Sin datos reales.
+
+## Resultado
+Cerrada técnicamente en laboratorio: run 52349064104, 3/3 jobs aprobados, 76 T PASS. F9A/B/C validadas en alcance de las cinco tareas solicitadas. Validación F9 local, failover de host, TLS real y requisitos preproducción no ejecutados. Ver EVIDENCIAS_FASE9_CIERRE.md.
