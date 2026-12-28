@@ -1,0 +1,24 @@
+name: CRAI Phase 8 abuse regression
+on:
+  push:
+    branches:
+      - professionalization/phase-8-abuse-review
+    paths:
+      - '.github/workflows/crai-phase8-abuse.yml'
+      - 'scripts/phase8/**'
+      - 'scripts/phase3/Invoke-Regression.ps1'
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Full regression and bounded abuse tests
+        shell: powershell
+        run: .\scripts\phase3\Invoke-Regression.ps1

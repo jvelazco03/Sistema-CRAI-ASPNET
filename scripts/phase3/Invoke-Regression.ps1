@@ -288,6 +288,7 @@ try {
     Report $stage 'PASS'
     . (Join-Path $PSScriptRoot 'Verify-MigrationAndOutage.ps1')
     if (-not $extendedPassed) { throw 'Extended checks did not all pass' }
+    . (Join-Path $PSScriptRoot '../phase8/Verify-Abuse.ps1')
     Report 'RESULT' 'REGRESSION_PASS'
 } catch {
     # Log only stage and exception type, not raw bodies/connection strings.

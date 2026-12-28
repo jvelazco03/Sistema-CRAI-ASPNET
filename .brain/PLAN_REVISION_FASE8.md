@@ -1,0 +1,5 @@
+# Revisión complementaria F8
+Base d483004dfeaf8d82aa651279478f8aad55cf175f; rama professionalization/phase-8-abuse-review. 2026-12-28 Lima.
+Objetivo: reejecución de regresión y ampliación acotada de pruebas de autorización, aislamiento de sesión, integridad/reintentos y control de acceso. Exclusivamente LocalDB/IIS desechables y datos sintéticos; no servicios externos ni aplicaciones reales.
+Verificar que el diff UX no modifica DAO, SQL, dominio, filtros, autenticación o configuración. Verificar conservación de métodos POST, tokens y permisos del servidor. Los cambios de esta revisión son exclusivamente arnés, workflow y documentación.
+T22: nueve grupos con preflight, aislamiento de sesiones y CSRF, rol y consistencia de identidad, bandejas, validación de cantidades, duplicación de confirmación, propietario/precio autorizados, recuperación de transacción y limitación de autenticación. Resultado PASS solo tras ejecución. No publicar información confidencial ni logs sensibles; no certificar producción.
