@@ -55,3 +55,5 @@ Run 52318148009 (Windows 2025), 6951097ab711fb72d0c61bcb1173623449e7ad99: RESULT
 - T23_SCHEMA / T23_MIGRATION / T23_CONTAINER_OPERATIONAL: migración repetible y registros históricos preservados.
 - T23_PROCESS_REPLAY / T23_PAYLOAD_CONFLICT / T23_OWNER_SCOPE / T23_STALE_REVISION: concurrencia entre procesos, persistencia, conflicto, propietario y bandeja posterior.
 - T18_BACKUP_RESTORE: restauración de clave e índice. Estado de ejecución pendiente.
+
+Run 52329693682: T23_CONTAINER_OPERATIONAL / T18_BACKUP_RESTORE / T19_DEPENDENCY_GATE = PASS. Regresión Windows pendiente de resultado.

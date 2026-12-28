@@ -17,3 +17,5 @@ F8 CERRADA TÉCNICAMENTE EN LABORATORIO: rama professionalization/phase-8-ux des
 REVISIÓN F8 COMPLEMENTARIA COMPLETADA EN LABORATORIO: professionalization/phase-8-abuse-review desde d483004dfeaf8d82aa651279478f8aad55cf175f; arnés 6951097ab711fb72d0c61bcb1173623449e7ad99, run 52318148009 job 161805691071 success 1/1, RESULT=REGRESSION_PASS, 62 T PASS (9 T22), p95 42 ms y máximo 51 ms. Diff F8 revisado y escenarios de autorización, sesión, reintentos e integridad aprobados en alcance sintético. Sin cambios funcionales, merge ni pago. No certificación de producción. Ver EVIDENCIAS_REVISION_FASE8.md; próximos pasos revisión local y requisitos operativos adicionales.
 
 F9A EN VALIDACIÓN: implementación incremental de idempotencia; CI pendiente. Rotación de sesión y topología multiworker web quedan como F9B/F9C. Ver PLAN_FASE9.md.
+
+F9A: migración y restauración, dependencias aprobadas en run 52329693682; regresión Windows pendiente de conclusión. Ver EVIDENCIAS_FASE9.md.

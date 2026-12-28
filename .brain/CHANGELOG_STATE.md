@@ -42,3 +42,5 @@
 - 2026-12-28 Revisión F8: rama professionalization/phase-8-abuse-review desde d483004dfeaf8d82aa651279478f8aad55cf175f; diff UX revisado, arnés T22 ampliado sin cambio funcional. Run 52318148009 1/1 success, 62 T PASS, 9 nuevos T22; master sin cambios. Ver EVIDENCIAS_REVISION_FASE8.md.
 
 - 2026-12-28: F9A, migración aditiva, clave persistente, pruebas T23 y workflow de regresión/dependencias/restauración. Pendiente evidencia de ejecución.
+
+- 2026-12-28: corrección opciones de índice filtrado; SQL Server 2022 y dependencia OSV aprobados. Evidencia de regresión Windows aún pendiente.
