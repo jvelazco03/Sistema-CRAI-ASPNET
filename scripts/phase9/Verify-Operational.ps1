@@ -1,18 +1,14 @@
 # Only dot-sourced by the disposable regression after T22.
-$stage='T23_PROCESS_REPLAY'
+$stage='T23_PROCESS_SETUP'
 Sql-Exec $conn "INSERT INTO tb_libro(CodigoLibro,Titulo,ISBN,CodigoEditorial,Precio,Stock) VALUES ('OPS0001','Operation fixture','OPS-ISBN',1,9,10)"
 $op=[guid]::NewGuid().ToString()
 $opsExe=Join-Path $harness 'OperationCheck.exe'
 [IO.File]::WriteAllText($opsExe+'.config',$testConfig)
 Exec-Checked $compiler @('/nologo','/target:exe',("/out:"+$opsExe),("/reference:"+(Join-Path $bin 'DAO_Implement.dll')),("/reference:"+(Join-Path $bin 'Dominio.Dominio.dll')),(Join-Path $root 'scripts/phase9/OperationCheck.cs')) 'operation-build.log'
-$first=Start-Process -FilePath $opsExe -ArgumentList @($op,$abuseAId,1) -PassThru -NoNewWindow
-$second=Start-Process -FilePath $opsExe -ArgumentList @($op,$abuseAId,1) -PassThru -NoNewWindow
-try {
-    if(-not $first.WaitForExit(45000) -or -not $second.WaitForExit(45000)){throw 'Process timeout'}
-    if($first.ExitCode -ne 0 -or $second.ExitCode -ne 0){throw 'Concurrent retry failed'}
-} finally {
-    foreach($process in @($first,$second)){if(-not $process.HasExited){$process.Kill()};$process.Dispose()}
-}
+$stage='T23_PROCESS_RACE'
+Exec-Checked $opsExe @('race',$op,[string]$abuseAId,'1') 'operation-race.log'
+Report $stage 'PASS'
+$stage='T23_PROCESS_REPLAY'
 if((Sql-Scalar $conn "SELECT COUNT(*) FROM tb_venta_cabecera WHERE OperacionId='$op' AND IdUsuario=$abuseAId AND Total=9") -ne 1 -or (Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='OPS0001'") -ne 9){throw 'Cross process duplicate'}
 Exec-Checked $opsExe @($op,[string]$abuseAId,'1') 'operation-replay.log'
 if((Sql-Scalar $conn "SELECT Stock FROM tb_libro WHERE CodigoLibro='OPS0001'") -ne 9){throw 'Durable replay changed stock'}
