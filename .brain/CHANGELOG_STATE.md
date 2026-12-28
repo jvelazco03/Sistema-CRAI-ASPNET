@@ -44,3 +44,5 @@
 - 2026-12-28: F9A, migración aditiva, clave persistente, pruebas T23 y workflow de regresión/dependencias/restauración. Pendiente evidencia de ejecución.
 
 - 2026-12-28: corrección opciones de índice filtrado; SQL Server 2022 y dependencia OSV aprobados. Evidencia de regresión Windows aún pendiente.
+
+- 2026-12-28: segundo run registra 64 PASS y bloqueo T23_PROCESS_REPLAY. Se sustituye supervisión Start-Process por arnés de procesos gestionado; tercera ejecución en curso.

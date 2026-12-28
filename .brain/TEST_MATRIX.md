@@ -57,3 +57,5 @@ Run 52318148009 (Windows 2025), 6951097ab711fb72d0c61bcb1173623449e7ad99: RESULT
 - T18_BACKUP_RESTORE: restauración de clave e índice. Estado de ejecución pendiente.
 
 Run 52329693682: T23_CONTAINER_OPERATIONAL / T18_BACKUP_RESTORE / T19_DEPENDENCY_GATE = PASS. Regresión Windows pendiente de resultado.
+
+Run 52329693682: T23_SCHEMA y T23_MIGRATION PASS; T23_PROCESS_REPLAY FAIL_OR_BLOCKED; 64 PASS previos. Run 52330401553: Windows pendiente; no marcar T23 restantes como aprobados.
