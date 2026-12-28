@@ -127,11 +127,14 @@ try{
     Expect-Status "$otherBase/Usuario/Login" $limited @{Usuario=' CRAI_MULTI_LIMIT ';Password=$secret;__RequestVerificationToken=(Get-Token $page.Content)} 429
     Report $stage 'PASS'
     $stage='T24_CROSS_WORKER_LOGOUT'
+    $logoutSid=$multi.Cookies.GetCookies([uri]$base)['ASP.NET_SessionId'].Value
+    $logoutAuth=$multi.Cookies.GetCookies([uri]$base)['.ASPXAUTH'].Value
     $page=Invoke-WebRequest "$otherBase/Libro/Index" -UseBasicParsing -WebSession $multi -TimeoutSec 20
     $null=Invoke-WebRequest "$otherBase/Usuario/Salir" -UseBasicParsing -WebSession $multi -Method Post -Body @{__RequestVerificationToken=(Get-Token $page.Content)} -TimeoutSec 20
     $closed=Invoke-WebRequest "$base/Libro/Index" -UseBasicParsing -WebSession $multi -TimeoutSec 20
     if($closed.BaseResponse.ResponseUri.AbsolutePath -notmatch '/Usuario/Login'){throw 'Logout did not revoke shared state'}
     Report $stage 'PASS'
+    if($env:CRAI_PHASE10 -eq '1'){ . (Join-Path $root 'scripts/phase10/Verify-Recovery.ps1') }
 }finally{
     foreach($worker in @($worker1,$worker2)){if($null -ne $worker -and -not $worker.HasExited){Stop-Process -Id $worker.Id -Force -ErrorAction SilentlyContinue}}
     if(-not $wasRunning){Stop-Service aspnet_state -ErrorAction SilentlyContinue}

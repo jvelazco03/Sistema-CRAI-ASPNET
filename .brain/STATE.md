@@ -25,3 +25,5 @@ F9A: segunda ejecución Windows 64 pruebas PASS, pero T23_PROCESS_REPLAY bloquea
 F9A concluida en laboratorio: run 52330401553, 69 pruebas T PASS, 3/3 jobs. F9B/C: transición de ID, limitador compartido y arnés dos IIS en validación.
 
 F9 CERRADA TÉCNICAMENTE EN LABORATORIO: código probado 18385621ddeb2640a7c544873a6c956b2c5d2a54, run 52349064104 3/3 SUCCESS, 76 T PASS distintos; dos IIS Express, grant único, SID rotado, límite de cuenta SQL compartido, T23 idempotencia, migración y restauración, gate OSV. Ver EVIDENCIAS_FASE9_CIERRE.md. No producción: validación local F9, HTTPS, failover real y estrés sostenido pendientes; no merge/despliegue/pago.
+
+F10 INICIADA: rama independiente desde cierre F9; pruebas T25 y validación de configuración en CI; producción y validación local pendientes. Ver PLAN_FASE10.md.

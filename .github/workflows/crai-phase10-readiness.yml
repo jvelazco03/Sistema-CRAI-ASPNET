@@ -1,0 +1,51 @@
+name: CRAI Production readiness
+on:
+  push:
+    branches: [professionalization/phase-10-production-readiness]
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - shell: powershell
+        env:
+          CRAI_PHASE10: '1'
+        run: .\scripts\phase3\Invoke-Regression.ps1
+  dependencies:
+    if: github.event.repository.private == false
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - shell: powershell
+        run: .\scripts\phase3\Verify-Dependencies.ps1
+  backup-migration:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: bash scripts/phase3/Verify-MigrationContainer.sh
+  configuration-gate:
+    if: github.event.repository.private == false
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: powershell
+        run: .\scripts\phase10\Verify-ConfigGate.ps1

@@ -44,3 +44,5 @@ Git es fuente de verdad del código y documentación técnica no sensible. Mante
 - [ADR 0011](adr/0011-shared-auth-session.md): rotación y estado compartido F9B/C.
 
 - [Cierre técnico F9](EVIDENCIAS_FASE9_CIERRE.md): ejecución final, 76 T PASS, dos IIS y límites.
+
+- [Plan F10](PLAN_FASE10.md) y [runbook de preproducción](../docs/phase10/PRODUCTION_RUNBOOK.md).
