@@ -17,6 +17,46 @@ if($blocked.BaseResponse.ResponseUri.AbsolutePath -notmatch '/Usuario/Login'){th
 Expect-Status "$base/Venta/AgregarCarrito" $rotation @{codigo='OPS0001';cantidad='1';__RequestVerificationToken=(Get-Token $login.Content)} 400
 Report $stage 'PASS'
 
+$stage='T24_GRANT_REPLAY'
+function Start-Handoff($url,$ws,$token,[string]$name,[string]$secret){
+    Add-Type -AssemblyName System.Net.Http
+    $handler=[Net.Http.HttpClientHandler]::new()
+    $handler.CookieContainer=$ws.Cookies
+    $handler.AllowAutoRedirect=$false
+    $client=[Net.Http.HttpClient]::new($handler)
+    $client.Timeout=[TimeSpan]::FromSeconds(30)
+    $encoded='Usuario='+[uri]::EscapeDataString($name)+'&Password='+[uri]::EscapeDataString($secret)+'&__RequestVerificationToken='+[uri]::EscapeDataString($token)
+    $body=[Net.Http.StringContent]::new($encoded,[Text.Encoding]::UTF8,'application/x-www-form-urlencoded')
+    try {
+        $result=$client.PostAsync("$url/Usuario/Login",$body).GetAwaiter().GetResult()
+        try{
+            if([int]$result.StatusCode -ne 302 -or $result.Headers.Location.OriginalString -notmatch '/Usuario/CompletarLogin'){throw 'Expected handoff redirect'}
+        }finally{$result.Dispose()}
+    }finally{$body.Dispose();$client.Dispose()}
+}
+$page=Invoke-WebRequest "$base/Usuario/Login" -UseBasicParsing -SessionVariable handoff -TimeoutSec 20
+$prior=$handoff.Cookies.GetCookies([uri]$base)['ASP.NET_SessionId'].Value
+Start-Handoff $base $handoff (Get-Token $page.Content) 'crai_fixture' $pwd
+$grant=$handoff.Cookies.GetCookies([uri]$base)['CRAI.LoginGrant']
+$newId=$handoff.Cookies.GetCookies([uri]$base)['ASP.NET_SessionId'].Value
+if($null -eq $grant -or $newId -eq $prior -or $null -ne $handoff.Cookies.GetCookies([uri]$base)['.ASPXAUTH']){throw 'Invalid pre-authentication state'}
+$grantValue=$grant.Value
+$wrongContext=[Microsoft.PowerShell.Commands.WebRequestSession]::new()
+$wrongContext.Cookies.Add([uri]$base,[Net.Cookie]::new('ASP.NET_SessionId',$prior,'/'))
+$wrongContext.Cookies.Add([uri]$base,[Net.Cookie]::new('CRAI.LoginGrant',$grantValue,'/'))
+$wrongReply=Invoke-WebRequest "$base/Usuario/CompletarLogin" -UseBasicParsing -WebSession $wrongContext -TimeoutSec 20
+if($wrongReply.BaseResponse.ResponseUri.AbsolutePath -notmatch '/Usuario/Login'){throw 'Grant accepted wrong SID'}
+$completed=Invoke-WebRequest "$base/Usuario/CompletarLogin" -UseBasicParsing -WebSession $handoff -TimeoutSec 20
+if($completed.BaseResponse.ResponseUri.AbsolutePath -notmatch '/Libro'){throw 'Valid grant not accepted'}
+$replay=[Microsoft.PowerShell.Commands.WebRequestSession]::new()
+$replay.Cookies.Add([uri]$base,[Net.Cookie]::new('ASP.NET_SessionId',$newId,'/'))
+$replay.Cookies.Add([uri]$base,[Net.Cookie]::new('CRAI.LoginGrant',$grantValue,'/'))
+$denied=Invoke-WebRequest "$base/Usuario/CompletarLogin" -UseBasicParsing -WebSession $replay -TimeoutSec 20
+if($denied.BaseResponse.ResponseUri.AbsolutePath -notmatch '/Usuario/Login' -or $null -ne $replay.Cookies.GetCookies([uri]$base)['.ASPXAUTH']){throw 'Grant replay accepted'}
+$valid=Invoke-WebRequest "$base/Libro/Index" -UseBasicParsing -WebSession $handoff -TimeoutSec 20
+if($valid.BaseResponse.ResponseUri.AbsolutePath -notmatch '/Libro'){throw 'Grant replay disrupted legitimate state'}
+Report $stage 'PASS'
+
 $stage='T24_STATE_SERVICE'
 # Explicitly allow only the synthetic GitHub-hosted or local disposable regression DB.
 if($database -ne 'CRAI_F2' -or $instance -notmatch '^CRAI_[a-f0-9]{12}$'){throw 'Disposable fixture required'}
@@ -64,8 +104,9 @@ try{
     Report $stage 'PASS'
     $stage='T24_CROSS_WORKER_SESSION'
     $firstPage=Invoke-WebRequest "$base/Usuario/Login" -UseBasicParsing -SessionVariable multi -TimeoutSec 20
-    $loginReply=Invoke-WebRequest "$base/Usuario/Login" -UseBasicParsing -WebSession $multi -Method Post -Body @{Usuario='crai_multi';Password=$secret;__RequestVerificationToken=(Get-Token $firstPage.Content)} -TimeoutSec 30
-    if($loginReply.BaseResponse.ResponseUri.AbsolutePath -notmatch '/Libro'){throw 'Worker A login failed'}
+    Start-Handoff $base $multi (Get-Token $firstPage.Content) 'crai_multi' $secret
+    $loginReply=Invoke-WebRequest "$otherBase/Usuario/CompletarLogin" -UseBasicParsing -WebSession $multi -TimeoutSec 30
+    if($loginReply.BaseResponse.ResponseUri.AbsolutePath -notmatch '/Libro'){throw 'Cross-worker login handoff failed'}
     $cross=Invoke-WebRequest "$otherBase/Libro/Index" -UseBasicParsing -WebSession $multi -TimeoutSec 20
     if($cross.BaseResponse.ResponseUri.AbsolutePath -notmatch '/Libro'){throw 'Worker B did not share session'}
     $cart=Invoke-WebRequest "$otherBase/Venta/AgregarCarrito" -UseBasicParsing -WebSession $multi -Method Post -Body @{codigo='MWK0001';cantidad='1';__RequestVerificationToken=(Get-Token $cross.Content)} -TimeoutSec 30

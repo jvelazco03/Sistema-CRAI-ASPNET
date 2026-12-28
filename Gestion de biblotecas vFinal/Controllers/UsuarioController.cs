@@ -52,6 +52,7 @@ namespace Gestion_de_Biblioteca.Controllers
                         operational.Success(modelo.Usuario);
                         // Never place authenticated state in the pre-login session.
                         var manager = new SessionIDManager();
+                        manager.Initialize();
                         var nextId = manager.CreateSessionID(System.Web.HttpContext.Current);
                         var grant = operational.IssueGrant(user, nextId);
                         FormsAuthentication.SignOut();
@@ -104,9 +105,7 @@ namespace Gestion_de_Biblioteca.Controllers
                 }
             }
             catch (Exception) { System.Diagnostics.Trace.TraceWarning("Authentication handoff unavailable"); }
-            FormsAuthentication.SignOut();
-            Session.Clear();
-            Session.Abandon();
+            // An invalid/replayed grant cannot destroy an already authenticated session.
             return RedirectToAction("Login");
         }
 
