@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Ephemeral GitHub-hosted VM only. No published ports, volumes, or production database.
-set -euo pipefail
+set -Eeuo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]] || { echo 'CI only'; exit 1; }
 name="crai-migration-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 temp="$(mktemp -d)"
 stage=CONTAINER_START
 cleanup() { docker rm -f "$name" >/dev/null 2>&1 || true; rm -rf "$temp"; }
 trap cleanup EXIT
-trap 'echo "CRAI_EVIDENCE ${stage}=FAIL_OR_BLOCKED"; exit 1' ERR
+trap 'echo "CRAI_EVIDENCE ${stage}=FAIL_OR_BLOCKED"; grep -hE "^Msg [0-9]+" "$temp/operational.log" "$temp/operation-check.log" 2>/dev/null | sed -E "s/^(Msg [0-9]+).*/CRAI_EVIDENCE SQL_ERROR=\1/" || true; exit 1' ERR
 password="Aa1!$(openssl rand -hex 24)"
 echo "::add-mask::$password"
 docker run -d --name "$name" -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e "MSSQL_SA_PASSWORD=$password" mcr.microsoft.com/mssql/server:2022-latest >/dev/null
@@ -74,6 +74,13 @@ sqlcmd -d CRAI_MIGRATION_TEST < scripts/phase9/Upgrade-Operational.sql >"$temp/o
 sqlcmd -d CRAI_MIGRATION_TEST < scripts/phase9/Upgrade-Operational.sql >>"$temp/operational.log" 2>&1
 sqlcmd -d CRAI_MIGRATION_TEST >"$temp/operation-check.log" 2>&1 <<'SQL'
 IF (SELECT COUNT(*) FROM tb_venta_cabecera WHERE OperacionId IS NULL AND OperacionHuella IS NULL) <> 1 THROW 51000,'Legacy operation altered',1;
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET QUOTED_IDENTIFIER ON;
+SET NUMERIC_ROUNDABORT OFF;
 UPDATE tb_venta_cabecera SET OperacionId='11111111-1111-1111-1111-111111111111',OperacionHuella=CONVERT(binary(32),0x01);
 SQL
 echo 'CRAI_EVIDENCE T23_CONTAINER_OPERATIONAL=PASS'

@@ -81,3 +81,7 @@ El arnés crea una instancia LocalDB y cuentas ficticias temporales, restaura de
 Las primeras cinco fases están cerradas en laboratorio. F6 cerrada en alcance de portafolio: documentación, diagramas, caso de estudio y capturas verificadas, sin modificar código funcional de la aplicación ni desplegarla. Quedan requisitos de preproducción: HTTPS, monitoreo persistente, accesibilidad manual, carga sostenida, escala multiworker y recuperación operacional. Ver [brain](.brain/INDEX.md).
 
 Proyecto académico gestionado en el repositorio de `jvelazco03`; no se declara una licencia de reutilización inexistente ni afiliación oficial con una biblioteca/institución. La titularidad de contribuciones y recursos de terceros debe revisarse antes de distribuir o reutilizar fuera del alcance autorizado.
+
+
+### Rama experimental F9: migración operacional
+Para probar F9, usar `scripts/phase3/Invoke-Regression.ps1` (aplica la migración automáticamente en LocalDB desechable). En bases existentes, `scripts/phase9/Upgrade-Operational.sql` es un requisito adicional tras F3 y debe ensayarse previamente con una copia y restauración comprobada. El arnés histórico F2 no es la vía de ejecución de F9. No se ha autorizado despliegue.

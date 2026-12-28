@@ -54,6 +54,9 @@ namespace DAO_Implement
             using (var cn = new SqlConnection(ConexionDAO.cn))
             {
                 cn.Open();
+                // Required connection options for DML on the filtered index.
+                using (var settings = new SqlCommand("SET ANSI_NULLS ON; SET ANSI_PADDING ON; SET ANSI_WARNINGS ON; SET ARITHABORT ON; SET CONCAT_NULL_YIELDS_NULL ON; SET QUOTED_IDENTIFIER ON; SET NUMERIC_ROUNDABORT OFF;", cn))
+                    settings.ExecuteNonQuery();
                 using (var tx = cn.BeginTransaction())
                 {
                     try

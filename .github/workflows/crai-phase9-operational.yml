@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - shell: powershell
         run: .\scripts\phase3\Verify-Dependencies.ps1
   backup-migration:
