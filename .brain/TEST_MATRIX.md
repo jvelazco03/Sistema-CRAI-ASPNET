@@ -47,3 +47,6 @@ SHA 920ffe0264b09356d1c624e80e2681719a8bf34e: compilación correcta (0 errores/a
 
 ## F8 — validación Windows 2025 (run 52179556351)
 T21_CATALOG_DESKTOP/MOBILE PASS, rol Admin/Alumno, métricas y estado vacío, CSS local, Admin 320 px; T17 y T19 vigentes, total 2000/5 fichas, 120 GET/6 clientes, p95 51 ms, máximo 74 ms. 54 marcadores T PASS distintos y RESULT=REGRESSION_PASS; T20 captura real de cuatro pantallas PASS, hashes verificados. Prueba manual del propietario y jobs independientes de dependencias/backup no reejecutados. Ver EVIDENCIAS_FASE8.md.
+
+## Revisión F8 — 2026-12-28
+Run 52318148009 (Windows 2025), 6951097ab711fb72d0c61bcb1173623449e7ad99: RESULT=REGRESSION_PASS, 62 T PASS distintos. T22_ABUSE_PREFLIGHT, T22_CROSS_SESSION_CSRF, T22_ROLE_IDENTITY, T22_BASKET_ISOLATION, T22_RETRY_ADD_BOUNDS, T22_RETRY_CHECKOUT, T22_OWNER_BINDING, T22_RETRY_AFTER_FAILURE y T22_LOGIN_RETRY_SESSIONS PASS. 120 GET/2000 títulos/6 clientes, p95 42 ms, máximo 51 ms. No T20 nuevo ni jobs independientes OSV/backup. Ver EVIDENCIAS_REVISION_FASE8.md.
