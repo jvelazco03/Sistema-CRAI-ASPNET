@@ -29,3 +29,5 @@ F9 CERRADA TÉCNICAMENTE EN LABORATORIO: código probado 18385621ddeb2640a7c5448
 F10 INICIADA: rama independiente desde cierre F9; pruebas T25 y validación de configuración en CI; producción y validación local pendientes. Ver PLAN_FASE10.md.
 
 F10A: run 52402958696, 3/4 jobs SUCCESS (configuración estructural, dependencias, backup/migración); Windows pendiente. No cerrar F10.
+
+F10A CERRADA EN LABORATORIO: run 52402958696 4/4 SUCCESS, 83 marcadores Windows, 1147 solicitudes/60 s, P95 263 ms, máximo 632 ms; caída y reinicio de un proceso, replay logout y límite por origen PASS. F10B iniciada con inventario no invasivo; no infraestructura aprobada, HTTPS real ni validación local. F10 continúa abierta.

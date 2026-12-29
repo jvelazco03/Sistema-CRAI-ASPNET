@@ -18,3 +18,6 @@ Referencias: Microsoft Learn [protected configuration](https://learn.microsoft.c
 5. Solo con GO del responsable y ventana autorizada, aplicar plan de cambio; conservar versión anterior, respaldo y scripts de reversión ensayados. En fallo detener escritura y decidir rollback de binario o restauración con reconciliación de transacciones; no revertir DB a ciegas.
 ## 5. GO/NO-GO
 NO-GO mientras falte infraestructura, TLS verificado, claves seguras, respaldo restaurado, RPO/RTO aprobados, failover real, pruebas de carga representativas, revisión de seguridad, monitorización/alertas, validación funcional del propietario o aprobación del responsable. Sin SLA ni certificación de producción a partir de CI.
+
+## Inventario previo a la validación local
+Desde la raíz de una copia F10 ejecutar `powershell -NoProfile -File scripts/phase10/Get-LabReadiness.ps1`. Salida CRAI_HOST sin nombre de equipo, rutas, credenciales, IP ni datos reales. Comprueba presencia de herramientas, servicio y permisos, puertos del laboratorio y capacidad básica; no instala ni inicia nada. PASS permite intentar la regresión, no demuestra compatibilidad ni seguridad. MISSING requiere resolver con el propietario antes de ejecutar. Separar equipo de desarrollo del host de producción; no abrir puertos ni contratar hosting sin aprobación.

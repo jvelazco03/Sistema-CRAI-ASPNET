@@ -1,0 +1,21 @@
+name: CRAI Lab inventory validation
+on:
+  push:
+    branches: [professionalization/phase-10-production-readiness]
+    paths:
+      - 'scripts/phase10/Get-LabReadiness.ps1'
+      - 'scripts/phase10/Verify-HostInventory.ps1'
+      - '.github/workflows/crai-phase10-host-inventory.yml'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    if: github.event.repository.private == false
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: powershell
+        run: .\scripts\phase10\Verify-HostInventory.ps1

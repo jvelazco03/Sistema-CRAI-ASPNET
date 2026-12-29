@@ -9,3 +9,6 @@ Base: F9 cerrada; rama independiente; 76 pruebas aprobadas. No merge, despliegue
 Validación local Windows sobre copia sintética; inventario de host, dominio y certificados, versión soportada, capacidad, SQL, cuentas de servicio y topología. Selección y autorización de infraestructura. Probar TLS real, cifrado y validación de certificado SQL, claves protegidas, recuperación de host/StateServer, backup restaurado, estrés prolongado y observabilidad. Sin secretos en Git.
 ## F10C candidato
 Artefacto reproducible con SHA, migraciones ensayadas, responsable y ventana de cambio, plan de reversión y checklist GO/NO-GO. Objetivos RPO/RTO se acuerdan antes de producción. No publicación sin autorización expresa.
+
+## Avance 2026-12-29
+F10A cerrada en alcance sintético. F10B: ejecutar Get-LabReadiness.ps1 sin modificar Windows, confirmar objetivo laboratorio/servidor, decidir infraestructura y luego validar configuración/TLS en staging. F10C candidato sigue pendiente. Ver EVIDENCIAS_FASE10.md.

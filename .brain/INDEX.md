@@ -48,3 +48,5 @@ Git es fuente de verdad del código y documentación técnica no sensible. Mante
 - [Plan F10](PLAN_FASE10.md) y [runbook de preproducción](../docs/phase10/PRODUCTION_RUNBOOK.md).
 
 - [Evidencias F10](EVIDENCIAS_FASE10.md): resultados y límites de primera ejecución.
+
+- [Inventario de laboratorio F10B](../scripts/phase10/Get-LabReadiness.ps1): preflight de solo lectura.

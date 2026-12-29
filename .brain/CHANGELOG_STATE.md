@@ -54,3 +54,5 @@
 - 2026-12-28: F10A iniciada desde F9, simulación de caída/reinicio, carga sostenida, límite de origen, replay de logout y gate de configuración, pendiente ejecución.
 
 - F10A: 3 jobs aprobados de run 52402958696, pendiente regresión completa Windows.
+
+- 2026-12-29: cierre F10A con 4/4 jobs, 83 T PASS Windows; F10B inventario local de solo lectura y decisiones pendientes.
