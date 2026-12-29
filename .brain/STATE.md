@@ -31,3 +31,5 @@ F10 INICIADA: rama independiente desde cierre F9; pruebas T25 y validación de c
 F10A: run 52402958696, 3/4 jobs SUCCESS (configuración estructural, dependencias, backup/migración); Windows pendiente. No cerrar F10.
 
 F10A CERRADA EN LABORATORIO: run 52402958696 4/4 SUCCESS, 83 marcadores Windows, 1147 solicitudes/60 s, P95 263 ms, máximo 632 ms; caída y reinicio de un proceso, replay logout y límite por origen PASS. F10B iniciada con inventario no invasivo; no infraestructura aprobada, HTTPS real ni validación local. F10 continúa abierta.
+
+F10B: T26_HOST_INVENTORY_FORMAT PASS, run 52626289715. Esperar CRAI_HOST del equipo del propietario y decisión de topología antes de configuración real.

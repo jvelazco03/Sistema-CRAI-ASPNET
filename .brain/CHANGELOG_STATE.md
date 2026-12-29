@@ -56,3 +56,5 @@
 - F10A: 3 jobs aprobados de run 52402958696, pendiente regresión completa Windows.
 
 - 2026-12-29: cierre F10A con 4/4 jobs, 83 T PASS Windows; F10B inventario local de solo lectura y decisiones pendientes.
+
+- 2026-12-29: verificación de formato de inventario T26 aprobada en Windows CI (52626289715); pendiente ejecutar en PC real.
